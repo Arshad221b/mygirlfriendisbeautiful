@@ -1,0 +1,623 @@
+---
+import { img } from '../lib/media';
+/* Contact: a plain form that lands in my inbox, set in three numbered
+   parts under the same hairline headings as the rest of the site.
+
+   The site is static, so the message is posted to FormSubmit, which mails
+   it on to the address below. It is sent without leaving the page; if
+   that fails for any reason, the page says so and offers plain email. */
+
+import Layout from '../layouts/Layout.astro';
+import Mast from '../components/Mast.astro';
+import SketchBackdrop from '../components/SketchBackdrop.astro';
+
+const title = 'Contact — Arshad Kazi';
+const inbox = 'arshadkaziblog@gmail.com';
+const endpoint = `https://formsubmit.co/ajax/${inbox}`;
+// The sketches behind the form, in the order they are drawn.
+const sketches = ['vitruvian', 'sibyl', 'flying', 'nude', 'water', 'horse'].map(n => img(`/images/contact/${n}.jpg`));
+// Elsewhere, the same places the About page lists.
+const elsewhere = [
+  { label: 'Email', href: `mailto:${inbox}`, icon: 'M3 6h18v12H3z M3 6l9 7 9-7' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arshad221b/', icon: 'M4 9h3v11H4z M5.5 4.5a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z M10 9h3v1.6c.5-1 1.7-1.9 3.4-1.9 3 0 3.6 2 3.6 4.6V20h-3v-5.8c0-1.4 0-3-1.9-3s-2.1 1.4-2.1 2.9V20h-3z', fill: true },
+  { label: 'Substack', href: 'https://substack.com/@arshadkazi', icon: 'M5 4h14v2.2H5z M5 8.2h14v2.2H5z M5 12.4h14V21l-7-3.9L5 21z', fill: true },
+  { label: 'GitHub', href: 'https://github.com/Arshad221b', icon: 'M12 3a9 9 0 0 0-2.85 17.54c.45.08.62-.2.62-.44v-1.55c-2.5.54-3.03-1.2-3.03-1.2-.41-1.04-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.11.98 2.62.75.08-.58.31-.98.57-1.2-2-.23-4.1-1-4.1-4.45 0-.98.35-1.79.93-2.42-.1-.23-.4-1.15.08-2.39 0 0 .76-.24 2.48.92a8.6 8.6 0 0 1 4.5 0c1.72-1.16 2.48-.92 2.48-.92.49 1.24.18 2.16.09 2.39.58.63.92 1.44.92 2.42 0 3.46-2.1 4.22-4.11 4.44.32.28.61.83.61 1.67v2.48c0 .24.16.53.62.44A9 9 0 0 0 12 3z', fill: true },
+  { label: 'Medium', href: 'https://medium.com/@arshad_221b', icon: 'M7.5 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z M16.5 8c1.1 0 2 1.8 2 4s-.9 4-2 4-2-1.8-2-4 .9-4 2-4z M21 8.5c.4 0 .7 1.6.7 3.5s-.3 3.5-.7 3.5-.7-1.6-.7-3.5.3-3.5.7-3.5z', fill: true },
+];
+const reasons = ['a job', 'a collaboration', 'something you wrote', 'just saying hello'];
+---
+
+<Layout title={title} activeNav="/contact" description="Write to Arshad Kazi about a job, a collaboration, or something he wrote.">
+  <!-- Behind the page: sketches by Leonardo and Michelangelo, one at a
+       time, each drawing itself in the way a sketch is built: the darkest
+       strokes first, then the lighter lines and the shading. It holds,
+       fades, and the next begins. -->
+  <SketchBackdrop sketches={sketches} />
+
+  <div class="contact-page">
+    <Mast
+      name="Get in touch"
+      statement="Write to <em>me</em> about a job, a collaboration, something I wrote, or just to say hello. I read every message."
+    />
+
+    <form class="form" id="contact-form" action={`https://formsubmit.co/${inbox}`} method="POST" data-endpoint={endpoint} novalidate>
+      <input type="hidden" name="_subject" value="New message from arshad-kazi.com" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <!-- Left empty by people; bots fill it in, and FormSubmit drops those. -->
+      <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <section class="part">
+        <h2 class="part-head"><span>You</span></h2>
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Your name" />
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@example.com" />
+        </div>
+      </section>
+
+      <section class="part" role="radiogroup" aria-labelledby="about-head">
+        <h2 class="part-head" id="about-head"><span>About</span></h2>
+        <div class="reasons">
+          {reasons.map((r, i) => (
+            <label class="reason"><input type="radio" name="about" value={r} checked={i === 0} /><span>{r}</span></label>
+          ))}
+        </div>
+      </section>
+
+      <section class="part">
+        <h2 class="part-head"><span>Message</span></h2>
+        <div class="field">
+          <label for="f-message" class="sr">Message</label>
+          <textarea id="f-message" name="message" rows="8" required maxlength="5000" placeholder="Write here…"></textarea>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="send" id="send">
+          <svg class="envelope" viewBox="0 0 28 20" aria-hidden="true"><rect x="1" y="1" width="26" height="18" rx="1.5" /><path class="flap" d="M1.5 2 14 11.5 26.5 2" /></svg>
+          <span class="send-label">Send message</span>
+          <span class="send-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <section class="elsewhere">
+      <h2 class="part-head">Or find me</h2>
+      <ul class="places">
+        {elsewhere.map(l => (
+          <li>
+            <a href={l.href} target={l.href.startsWith('mailto') ? undefined : '_blank'} rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class={l.fill ? 'fill' : 'line'}><path d={l.icon} /></svg>
+              <span>{l.label}</span>
+              <span class="mark" aria-hidden="true">{l.href.startsWith('mailto') ? '→' : '↗'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .contact-page {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    /* On the axis like every other page, the open space to the right
+       left to the drawing behind. */
+    max-width: 1000px;
+    margin-inline: 0 auto;
+    /* The same air above the mast as the other pages' openings. */
+    padding-top: clamp(var(--space-lg), 9vh, var(--space-3xl));
+  }
+
+  /* Like the margin on Blogs and Thoughts: each part's name hangs in a
+     left margin and its fields keep to one column on the right, which
+     Send and the links share. */
+  @media (min-width: 761px) {
+    /* The margin's width, shared by the parts and by Send. */
+    .contact-page {
+      --label-col: 11rem;
+    }
+
+    .form .part,
+    .contact-page .elsewhere {
+      display: grid;
+      grid-template-columns: var(--label-col) minmax(0, 1fr);
+      column-gap: var(--space-2xl);
+      row-gap: var(--space-md);
+      align-items: start;
+    }
+
+    .form .part > .part-head,
+    .contact-page .elsewhere > .part-head {
+      grid-column: 1;
+      grid-row: 1;
+      position: sticky;
+      top: 6.5rem;
+      margin: 0;
+    }
+
+    .form .part > .field,
+    .form .part > .reasons,
+    .contact-page .elsewhere > .places {
+      grid-column: 2;
+      margin-top: 0;
+    }
+
+    .form .actions {
+      margin-left: calc(var(--label-col) + var(--space-2xl));
+    }
+  }
+
+
+
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  /* The trap for bots: present, but a clipped pixel inside the page
+     rather than parked far off it, so nothing reaches past the screen. */
+  .honey {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* The same hairline headings as the timeline's years. */
+  /* The three parts, said plainly and large. */
+  .part-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-light);
+    letter-spacing: var(--track-snug);
+    line-height: var(--lh-tight);
+    color: var(--color-text);
+  }
+
+  /* Each part is marked by a short stroke of the accent, not a number. */
+  .part-head::before {
+    content: '';
+    flex: none;
+    width: 22px;
+    height: 3px;
+    border-radius: var(--radius);
+    background: var(--color-accent);
+  }
+
+  /* And the parts are set apart by a soft line between them. */
+  .part + .part {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .field label {
+    padding-left: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    transition: color var(--dur-base) ease;
+  }
+
+  .field:focus-within label {
+    color: var(--color-accent);
+  }
+
+  input[type='text'],
+  input[type='email'],
+  textarea {
+    width: 100%;
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    font-weight: var(--fw-light);
+    letter-spacing: var(--track-snug);
+    line-height: var(--lh-snug);
+    color: var(--color-text);
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-text-muted);
+    border-radius: var(--radius-pill);
+    padding: var(--space-3) var(--space-5);
+    transition: border-color var(--dur-base) ease, background var(--dur-base) ease, box-shadow var(--dur-base) ease;
+  }
+
+  textarea {
+    font-family: var(--font-serif);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-regular);
+    letter-spacing: var(--track-normal);
+    line-height: var(--lh-body);
+    min-height: 11rem;
+    resize: vertical;
+    border: 1px solid var(--color-text-muted);
+    border-radius: var(--radius-xl);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-code-bg);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.8;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  input:focus,
+  textarea:focus {
+    box-shadow: 0 0 0 1px var(--color-accent);
+    background: var(--color-bg);
+  }
+
+  .field.invalid input,
+  .field.invalid textarea {
+    border-color: var(--color-accent);
+  }
+
+  .field.invalid label {
+    color: var(--color-accent);
+  }
+
+  /* Clear buttons: outlined at rest, filled when chosen. */
+  .reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .reason {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .reason input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .reason span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-text);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-text-muted);
+    border-radius: var(--radius-pill);
+    background: var(--color-code-bg);
+    transition: color var(--dur-base) ease, border-color var(--dur-base) ease, background var(--dur-base) ease;
+  }
+
+  .reason span::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .reason:hover span {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  .reason input:checked + span {
+    color: #fff;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .reason input:checked + span::before {
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .reason input:focus-visible + span {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  /* Sending a letter: a large pill like the page's other buttons, an
+     envelope that moves on when you reach for it and flies off as it goes. */
+  .send {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-8) var(--space-5) var(--space-6);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-light);
+    letter-spacing: var(--track-snug);
+    color: #fff;
+    background: var(--color-accent);
+    border: none;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    cursor: pointer;
+    transition: background var(--dur-base) ease, transform var(--dur-base) ease;
+  }
+
+  .send:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .send:active {
+    transform: translateY(1px);
+  }
+
+  .envelope {
+    width: 30px;
+    height: 22px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .send:hover .envelope {
+    transform: translateX(4px) rotate(-6deg);
+  }
+
+  .send-label {
+    white-space: nowrap;
+  }
+
+  .send-arrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-body);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .send:hover .send-arrow {
+    transform: translateX(6px);
+  }
+
+  /* While it goes: the envelope flies out to the right. */
+  .send.sending .envelope {
+    animation: fly-off 0.9s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  }
+
+  @keyframes fly-off {
+    to { transform: translate(220px, -30px) rotate(-18deg); opacity: 0; }
+  }
+
+  .send[disabled] {
+    cursor: wait;
+  }
+
+  .actions .status {
+    width: 100%;
+  }
+
+  .status {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-ui);
+    color: var(--color-text-secondary);
+  }
+
+  .status.ok {
+    color: var(--color-accent);
+  }
+
+  /* Elsewhere: clear buttons, each with the place's own mark. */
+  .elsewhere {
+    margin-top: var(--space-xl);
+  }
+
+  .places {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    margin: var(--space-lg) 0 0;
+  }
+
+  .places a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-label);
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-text-muted);
+    border-radius: var(--radius-pill);
+    transition: color var(--dur-base) ease, background var(--dur-base) ease, border-color var(--dur-base) ease, transform var(--dur-base) ease;
+  }
+
+  .places svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+
+  .places svg.fill path {
+    fill: currentColor;
+  }
+
+  .places svg.line path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .places .mark {
+    color: var(--color-text-muted);
+    transition: color var(--dur-base) ease;
+  }
+
+  .places a:hover {
+    color: #fff;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: translateY(-1px);
+  }
+
+  .places a:hover .mark {
+    color: #fff;
+  }
+</style>
+
+<script is:inline>
+
+(function () {
+  var form = document.getElementById('contact-form');
+  if (!form) return;
+  var send = document.getElementById('send');
+  var status = document.getElementById('status');
+
+  function check() {
+    var ok = true;
+    ['f-name', 'f-email', 'f-message'].forEach(function (id) {
+      var el = document.getElementById(id);
+      var bad = !el.value.trim() || (el.type === 'email' && !el.checkValidity());
+      el.closest('.field').classList.toggle('invalid', bad);
+      if (bad && ok) { el.focus(); ok = false; }
+    });
+    return ok;
+  }
+
+  var label = send.querySelector('.send-label');
+
+  // Back from the plain-form route: FormSubmit returns people here.
+  if (/[?&]sent=1/.test(location.search)) {
+    status.classList.add('ok');
+    status.textContent = 'Sent. Thank you, I will write back soon.';
+    history.replaceState(null, '', location.pathname);
+  }
+
+  function finish() {
+    send.disabled = false;
+    send.classList.remove('sending');
+    label.textContent = 'Send message';
+  }
+
+  /* FormSubmit can be slow. Send in the background first; if it has not
+     answered in 25 seconds, or the request fails outright, post the form
+     the ordinary way, which FormSubmit always accepts, and come back here. */
+  function plainSubmit() {
+    label.textContent = 'Sending…';
+    var next = document.createElement('input');
+    next.type = 'hidden'; next.name = '_next';
+    next.value = location.origin + location.pathname + '?sent=1';
+    form.appendChild(next);
+    HTMLFormElement.prototype.submit.call(form);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    status.classList.remove('ok');
+    if (!check()) { status.textContent = 'A name, an email and a message, please.'; return; }
+    send.disabled = true;
+    send.classList.add('sending');
+    label.textContent = 'Sending…';
+    status.textContent = '';
+    var data = Object.fromEntries(new FormData(form).entries());
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var slow = setTimeout(function () { label.textContent = 'Still sending…'; }, 6000);
+    var giveUp = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+    fetch(form.dataset.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(data),
+      signal: ctrl ? ctrl.signal : undefined,
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        clearTimeout(slow); clearTimeout(giveUp);
+        if (!res.ok || String(res.j.success) !== 'true') throw Object.assign(new Error(res.j.message || 'failed'), { answered: true });
+        form.reset();
+        finish();
+        status.classList.add('ok');
+        status.textContent = 'Sent. Thank you, I will write back soon.';
+      })
+      .catch(function (err) {
+        clearTimeout(slow); clearTimeout(giveUp);
+        // No answer, or the request never got through: take the plain route.
+        if (!err || !err.answered) { plainSubmit(); return; }
+        finish();
+        status.innerHTML = 'That did not go through. Please write to <a href="mailto:arshadkaziblog@gmail.com">arshadkaziblog@gmail.com</a> instead.';
+      });
+  });
+
+  form.addEventListener('input', function (e) {
+    var f = e.target.closest('.field');
+    if (f) f.classList.remove('invalid');
+  });
+})();
+</script>

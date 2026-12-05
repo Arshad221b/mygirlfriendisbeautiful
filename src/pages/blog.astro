@@ -1,0 +1,805 @@
+---
+import { img, share } from '../lib/media';
+/* Technical writing, set as a publications list.
+
+   Four numbered sections (vision, neuroscience, machine learning and
+   foundations), each opened by a short statement of scope. Every piece
+   is one reference: its number (in order of writing), title, type, date
+   and length, then its abstract and its sections or days as links. No
+   images and no decoration; the search narrows the list in place.
+
+   An essay is one piece, read in one sitting. A notebook is a series of
+   dated entries on one question. Words are counted from each piece's own
+   source, so the figures cannot drift from the text. */
+
+import Layout from '../layouts/Layout.astro';
+import Mast from '../components/Mast.astro';
+import { wordsIn } from '../lib/text';
+
+import { notebooks } from '../lib/notebooks';
+
+/* Words in each essay, from its own source: markup, code and maths out. */
+const essaySources = import.meta.glob(['./blog/*.astro', './sign-language-recognition-using-cnn-and-opencv.astro'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const essayWords: Record<string, number> = Object.fromEntries(Object.entries(essaySources).map(([path, raw]) =>
+  [path.split('/').pop()!.replace('.astro', ''), wordsIn(raw)]));
+const totalWords = Object.values(essayWords).reduce((a, b) => a + b, 0) + notebooks.reduce((a, nb) => a + nb.words, 0);
+const wordsLabel = (n: number) => (n > 0 ? `${n.toLocaleString('en-US')} words · ` : '');
+
+const title = "Technical Blogs — Arshad Kazi";
+
+// `contents` mirrors the section headings inside each post, so the index says
+// what a post actually covers instead of making you open it to find out.
+const posts = ([
+  {
+    title: "Probability Mass Functions, Expectation, and Variance",
+    date: "2023-11-15",
+    description: "Relearning probability from a machine learning perspective. What PMFs are, how to compute expectation and variance from first principles, and why any of this matters for ML.",
+    tags: ["probability", "statistics", "PMF", "machine learning", "fundamentals"],
+    slug: "probability-mass-function",
+    minutes: 5,
+    contents: [
+      "What is Probability?",
+      "Probability Distribution",
+      "Probability Mass Function",
+      "Expected Value (Expectation)",
+      "Variance",
+      "Why does any of this matter for ML?",
+    ],
+  },
+  {
+    title: "ROC Curves and AUC: Picking the Right Threshold for Your Model",
+    date: "2024-02-01",
+    description: "Why accuracy fails on skewed data, how confusion matrices work, and how to use ROC curves and AUC to evaluate and compare probabilistic classifiers.",
+    tags: ["machine learning", "evaluation", "ROC", "AUC", "classification"],
+    slug: "roc-curve-auc",
+    minutes: 5,
+    contents: [
+      "Why Accuracy Is Not Enough",
+      "True Positive, True Negative, False Positive, False Negative",
+      "Confusion Matrix",
+      "ROC Curve",
+      "AUC (Area Under the Curve)",
+    ],
+  },
+  {
+    title: "Building a Sign Language Recognition System with CNNs and OpenCV",
+    date: "2024-03-10",
+    description: "A practical walkthrough of building a real-time ASL alphabet recogniser. Dataset, CNN architecture with the actual math, and live webcam inference using OpenCV.",
+    tags: ["computer vision", "CNN", "sign language", "OpenCV", "keras", "deep learning"],
+    slug: "sign-language-recognition-using-cnn-and-opencv",
+    href: "/sign-language-recognition-using-cnn-and-opencv",
+    minutes: 5,
+    contents: [
+      "Dataset",
+      "Build and Train the Model",
+      "OpenCV",
+    ],
+  },
+  {
+    title: "Vector Database Management Systems: Architecture and Internals",
+    date: "2024-01-15",
+    description: "A technical overview of how Vector Database Management Systems work, covering vectorization, indexing, hardware tradeoffs, and the core challenges in building systems that search by meaning rather than exact match.",
+    tags: ["vector databases", "VDBMS", "embeddings", "similarity search", "machine learning systems"],
+    slug: "vector-databases-vdbms",
+    minutes: 6,
+    contents: [
+      "What is a Vector Database?",
+      "Why Not a Regular Database?",
+      "General Architecture of a VDBMS",
+      "Use Cases",
+      "Challenges and Limitations",
+    ],
+  },
+  {
+    title: "The Visual Cortex as a Computer Vision Architecture: Dorsal and Ventral Streams",
+    date: "2026-04-05",
+    description: "How the brain's visual cortex uses two parallel streams, feedback loops, and relative perception to process vision. Everything rewritten for engineers who build vision systems.",
+    tags: ["computer vision", "neuroscience", "visual cortex", "CNN", "architecture"],
+    slug: "cnns-design-flaw-evolution",
+    minutes: 15,
+    contents: [
+      "The Split You Did Not Know Was in Your Design",
+      "The Dorsal Stream: Real-Time Spatial Inference",
+      "The Ventral Stream: Hierarchical Object Recognition",
+      "Implications for Computer Vision Engineering",
+    ],
+  },
+  {
+    title: "Temporal and Spatial Attention for 3D Pose Estimation",
+    date: "2026-02-22",
+    description: "How temporal and spatial attention mechanisms enable accurate 2D-to-3D human pose estimation, with a deep dive into DSTformer.",
+    tags: ["pose estimation", "attention", "3D vision", "transformers"],
+    slug: "temporal-spatial-attention-3d-pose",
+    minutes: 6,
+    contents: [
+      "The Ill-Posed Problem: Lifting 2D to 3D",
+      "Temporal Attention: Understanding Motion Over Time",
+      "Spatial Attention: Maintaining Anatomical Consistency",
+      "Fusion of Temporal and Spatial Streams",
+    ],
+  },
+]).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+type Item =
+  | { kind: 'essay'; date: string; title: string; description: string; href: string; image: string; src: string; minutes: number; words: number; tags: string[]; contents: string[] }
+  | { kind: 'notebook'; date: string; title: string; description: string; href: string; image: string; src: string; minutes: number; tags: string[]; nb: (typeof notebooks)[number] };
+
+const items: Item[] = [
+  ...posts.map(p => ({
+    kind: 'essay' as const, date: p.date, title: p.title, description: p.description,
+    href: p.href || `/blog/${p.slug}`, image: img(`/images/blog/${p.slug}.jpg`, 960), src: `/images/blog/${p.slug}.jpg`,
+    minutes: essayWords[p.slug] ? Math.max(1, Math.round(essayWords[p.slug] / 230)) : p.minutes, words: essayWords[p.slug] ?? 0, tags: p.tags, contents: p.contents,
+  })),
+  ...notebooks.map(nb => ({
+    kind: 'notebook' as const, date: nb.endDate, title: nb.title, description: nb.description,
+    href: `/notebooks/${nb.slug}`, image: img(`/images/blog/notebook-${nb.slug}.jpg`, 960), src: `/images/blog/notebook-${nb.slug}.jpg`,
+    minutes: nb.minutes, tags: nb.tags, nb,
+  })),
+].sort((a, b) => b.date.localeCompare(a.date));
+
+const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', o);
+const short = (d: string) => fmt(d, { month: 'short', day: 'numeric' });
+const years = [...new Set(items.map(it => it.date.slice(0, 4)))];
+
+/* The work in four topics, so a page of wide interests reads as four
+   clear bodies of work. Each has its own drawings from the history of
+   looking, which form beside its name as you reach it. In each, notebooks lead (the one being written first),
+   then essays, newest first. */
+const keyOf = (it: Item) => it.href.split('/').filter(Boolean).pop()!;
+const TOPIC_DEFS = [
+  { id: 'vision', intro: 'Recovering structure from projections. An image discards depth, so every estimate of shape, motion and identity is an inference under geometric and statistical constraints.', set: [15, 10, 7, 3, 30, 31, 32], name: 'Vision', line: 'How a machine recovers the world from pixels: geometry, pose and recognition.', keys: ['3d-reconstruction', 'temporal-spatial-attention-3d-pose', 'sign-language-recognition-using-cnn-and-opencv'] },
+  { id: 'neuroscience', intro: 'Computation in biological hardware: spiking neurons, hierarchies of receptive fields and dense feedback, doing inference on roughly twenty watts.', set: [13, 14, 20, 17, 18, 33, 34, 35, 36], name: 'Neuroscience', line: 'How the brain sees, and how it feels: the computation behind both.', keys: ['neuroscience', 'cnns-design-flaw-evolution', 'emotion'] },
+  { id: 'machine-learning', intro: 'Function approximation at scale. Parameterised models fitted by gradient descent, where the architecture decides what can be represented and the data decides what is learned.', set: [5, 8, 0, 37, 38, 39], name: 'Machine learning', line: 'Transformers, models that read images, and search by meaning, derived from the ground up.', keys: ['modern-nets', 'vlm-search', 'vector-databases-vdbms'] },
+  { id: 'foundations', intro: 'Probability, estimation and evaluation: the formal machinery for reasoning under uncertainty, and for deciding whether a model\'s output can be trusted.', set: [1, 4, 6, 11, 16, 22, 27, 28, 29, 40, 41], name: 'Foundations', line: 'The probability and evaluation everything above stands on.', keys: ['probability-mass-function', 'roc-curve-auc'] },
+];
+const rank = (it: Item) => (it.kind === 'notebook' ? (it.nb.inProgress ? 0 : 1) : 2);
+const fields4 = TOPIC_DEFS.map(t => {
+  const its = t.keys.map(k => items.find(it => keyOf(it) === k)!).filter(Boolean)
+    .sort((a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date));
+  const words = its.reduce((n, it) => n + (it.kind === 'essay' ? it.words : it.nb.words), 0);
+  return { ...t, items: its, words, notebooks: its.filter(x => x.kind === 'notebook').length, essays: its.filter(x => x.kind === 'essay').length };
+});
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const k1 = (n: number) => `${(n / 1000).toFixed(1).replace('.0', '')}k`;
+const mon = (d: string) => fmt(d, { month: 'short', year: 'numeric' });
+
+// Numbered within its kind in the order written (N1, N2…; E1, E2…), so a
+// number never changes when something new arrives.
+const chrono = [...items].sort((a, b) => a.date.localeCompare(b.date));
+const numOf = (it: Item) => (it.kind === 'notebook' ? 'N' : 'E') + String(chrono.filter(x => x.kind === it.kind).indexOf(it) + 1);
+const fieldOf = (it: Item) => fields4.find(f => f.keys.includes(keyOf(it)));
+const wordsOf = (it: Item) => (it.kind === 'essay' ? it.words : it.nb.words);
+const allWords = items.reduce((n, it) => n + wordsOf(it), 0);
+const firstYear = chrono[0].date.slice(0, 4);
+const lastYear = chrono[chrono.length - 1].date.slice(0, 4);
+const essayCount = items.filter(it => it.kind === 'essay').length;
+const notebookCount = items.length - essayCount;
+
+// Two parts, kept apart: the notebooks, then the essays; newest first in
+// each.
+const sections = [
+  { id: 'notebooks', name: 'Notebooks', intro: 'Each notebook covers one subject over several days, with one entry per day.', items: items.filter(it => it.kind === 'notebook') },
+  { id: 'essays', name: 'Essays', intro: 'Standalone articles, each on a single topic.', items: items.filter(it => it.kind === 'essay') },
+];
+
+// When: one month for an essay; a span for a notebook, open while it is
+// still being written.
+function when(it: Item): string {
+  if (it.kind === 'essay') return mon(it.date);
+  const a = mon(it.nb.startDate), b = mon(it.nb.endDate);
+  if (it.nb.inProgress) return `${a} – present`;
+  return a === b ? a : `${a} – ${b}`;
+}
+---
+<Layout title={title} activeNav="/blog" description="Essays and notebooks in four areas: vision, neuroscience, machine learning and their foundations. Notes on things I finally understood, not tutorials." ogImage={share("/images/share-blog.jpg")}>
+  <div class="pubs wide free">
+
+    <!-- The side: what this is, the search and the two parts. Held in
+         place beside the list on wide screens. -->
+    <aside class="side">
+    <Mast
+      name="Technical Blogs"
+      statement={`Notes on computer vision, neuroscience and machine learning: <em>${notebookCount} notebooks</em> and <em>${essayCount} essays</em>, ${firstYear}–${lastYear}.`}
+    >
+      <p class="pubs-abstract">I write these to learn the subjects properly, so they are study notes rather than tutorials. Where I am unsure of something, the text says so.</p>
+    </Mast>
+
+    <div class="console pubs-console">
+      <div class="seek">
+        <span class="seek-lead">Find the one about</span>
+        <input type="text" id="pubs-q" placeholder="anything" autocomplete="off" spellcheck="false" />
+        <span class="seek-key" aria-hidden="true">/</span>
+        <button type="button" class="seek-clear" id="pubs-clear" aria-label="Clear search">Clear</button>
+      </div>
+      <p class="console-note" id="pubs-count" aria-live="polite"></p>
+    </div>
+
+    <!-- The two kinds, one at a time. -->
+    <div class="kinds" role="tablist" aria-label="Notebooks or essays">
+      {sections.map((s, n) => (
+        <a class="kind" role="tab" href={`#${s.id}`} id={`tab-${s.id}`} data-kind={s.id} aria-controls={s.id} aria-selected={n === 0 ? 'true' : 'false'}>
+          <span class="kind-name">{s.name}</span>
+          <span class="kind-c" data-total={s.items.length}>{s.items.length}</span>
+        </a>
+      ))}
+    </div>
+    </aside>
+
+    <div class="list">
+
+    {sections.map((s, n) => (
+      <section class="pubs-sec" id={s.id} role="tabpanel" aria-labelledby={`tab-${s.id}`} data-kind={s.id}>
+        <h2 class="vh">{s.name}</h2>
+        <p class="sec-scope">{s.intro}</p>
+        <ol class="refs">
+          {s.items.map(it => {
+            const text = [it.title, it.description, fieldOf(it)?.name ?? '', ...it.tags, ...(it.kind === 'essay' ? it.contents : it.nb.days.map(d => d.title))].join(' ').toLowerCase();
+            return (
+              <li class={`ref ${it.kind}`} id={keyOf(it)} data-text={text}>
+                <span class="ref-n">{numOf(it)}</span>
+                <div class="ref-body">
+                  <h3 class="ref-head"><a class="ref-title" href={it.href}>{it.title}</a></h3>
+                  <p class="ref-meta">
+                    <span>{when(it)}</span>
+                    <span>{fieldOf(it)?.name}</span>
+                    <span>{it.kind === 'notebook' ? `${it.nb.days.length} entries, ${it.minutes} min` : `${it.minutes} min read`}</span>
+                    {it.kind === 'notebook' && <span class={it.nb.inProgress ? 'ref-live' : ''}>{it.nb.inProgress ? 'In progress' : 'Complete'}</span>}
+                  </p>
+                  <p class="ref-abs">{it.description}</p>
+                </div>
+                <div class="ref-parts">
+                  {it.kind === 'essay' ? (
+                    <Fragment>
+                    <ol class="ref-rows" aria-label={`Sections of ${it.title}`}>
+                      {it.contents.map((c, j) => <li>
+                        <span class="row-n">§{j + 1}</span>
+                        <a href={`${it.href}#section-${j + 1}`}>{c}</a>
+                      </li>)}
+                    </ol>
+                    </Fragment>
+                  ) : (
+                    <Fragment>
+                    <ol class="ref-rows" aria-label={`Entries of ${it.title}`}>
+                      {it.nb.days.map(d => <li class={d.href ? '' : 'todo'}>
+                        <span class="row-n">Day {d.day}</span>
+                        {d.href ? <a href={d.href}>{d.title}</a> : <span class="row-t">{d.title}</span>}
+                        <span class="row-m">{d.href ? `${d.minutes} min` : 'to come'}</span>
+                      </li>)}
+                    </ol>
+                    </Fragment>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+
+    <p class="pubs-none" id="pubs-none" hidden>No piece matches that search.</p>
+
+    <section class="pubs-note" aria-labelledby="note-h">
+      <h2 id="note-h">A note on these</h2>
+      <p>I am mostly self-taught, and writing a topic up from the beginning is how I check that I understand it. Some of this will contain mistakes. Where I am unsure of something, the text says so.</p>
+    </section>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  /* ── Technical writing ──────────────────────────────────────
+     On the site's frame, like every index page: the mast and the search
+     on the axis, the two-part switch across the frame, and each piece in
+     three columns (its particulars, the piece, its entries or sections).
+     No images; the accent marks only what is live or under the pointer. */
+  .pubs {
+    position: relative;
+    width: 100%;
+    padding-bottom: var(--space-3xl);
+  }
+
+  .pubs-abstract {
+    max-width: var(--measure);
+    margin: var(--space-md) 0 0;
+    font-family: var(--font-serif);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text-secondary);
+  }
+
+  .pubs-console {
+    margin: 0;
+  }
+
+  /* ── The switch: Notebooks | Essays ──
+     Two tabs on the axis, held under the site bar, a hairline across the
+     frame beneath them; the chosen one is underlined in ink. */
+  .kinds {
+    position: sticky;
+    top: var(--head-h, 4.5rem);
+    z-index: 2;
+    display: flex;
+    gap: var(--space-xl);
+    margin-top: var(--space-2xl);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .kind {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    margin-bottom: -1px;
+    border-bottom: 1px solid transparent;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  }
+
+  .kind:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .kind[aria-selected='true'] {
+    color: var(--color-text);
+    border-bottom-color: var(--color-text);
+  }
+
+  .kind-name {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-snug);
+  }
+
+  .kind-c {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One part at a time; a search shows its answers in both. */
+  .pubs:not(.searching) .pubs-sec:not(.shown) {
+    display: none;
+  }
+
+  .pubs.searching .pubs-sec[hidden] {
+    display: none;
+  }
+
+  .pubs.searching .pubs-sec > h2.vh {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    margin-top: var(--space-lg);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-regular);
+  }
+
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .pubs-sec {
+    scroll-margin-top: calc(var(--head-h, 4.5rem) + var(--space-md));
+  }
+
+  .sec-scope {
+    max-width: var(--measure);
+    margin: var(--space-lg) 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-serif);
+    font-size: var(--fs-ui);
+    line-height: var(--lh-ui);
+    color: var(--color-text-secondary);
+  }
+
+  .refs {
+    list-style: none;
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+  }
+
+  /* ── A piece: number, then the piece, then its parts ──
+     Everything hangs from one top line: the number, the title and the
+     first of its parts start level. */
+  .ref {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: var(--space-lg);
+    align-items: start;
+    margin: 0;
+    padding: var(--space-xl) 0;
+    border-top: 1px solid var(--color-border);
+    /* Clear of the site bar and the switch held under it. */
+    scroll-margin-top: calc(var(--head-h, 4.5rem) + 5rem);
+  }
+
+  .ref-n {
+    padding-top: var(--space-1-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-label);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .ref-body {
+    min-width: 0;
+  }
+
+  .ref-head {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-snug);
+    text-wrap: balance;
+  }
+
+  .ref-title {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .ref-title:hover {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  /* The particulars: one line, separated by thin rules of space. */
+  .ref-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .ref-live {
+    color: var(--color-accent);
+  }
+
+  .ref-abs {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-serif);
+    font-size: var(--fs-ui);
+    line-height: var(--lh-body);
+    color: var(--color-text-secondary);
+  }
+
+  /* Its days or sections, as a table whose first rule sits on the
+     title's line. */
+  .ref-body {
+    max-width: var(--measure);
+  }
+
+  .ref-parts {
+    grid-column: 2;
+    min-width: 0;
+    max-width: var(--measure);
+    margin-top: var(--space-md);
+  }
+
+  .ref-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ref-rows li {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+    align-items: baseline;
+    margin: 0;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border-light);
+    font-family: var(--font-serif);
+    font-size: var(--fs-ui);
+    line-height: var(--lh-snug);
+  }
+
+  .ref-rows li:first-child {
+    padding-top: var(--space-1);
+  }
+
+  .row-n,
+  .row-m {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .ref-rows a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .ref-rows a:hover {
+    color: var(--color-accent);
+  }
+
+  /* A day not yet written is listed, not linked. */
+  .ref-rows li.todo .row-t {
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  .ref[hidden],
+  .pubs-sec[hidden] {
+    display: none;
+  }
+
+  .pubs-none {
+    margin: var(--space-xl) 0 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  .pubs-note {
+    max-width: var(--measure);
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pubs-note h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-snug);
+  }
+
+  .pubs-note p {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-serif);
+    font-size: var(--fs-ui);
+    line-height: var(--lh-body);
+    color: var(--color-text-secondary);
+  }
+
+  /* ── From 1100px: the side and the list ─────────────────────
+     One composition: the side holds still on the left (title, what this
+     is, the search, the two parts as a short list); the writing fills
+     the rest of the frame from the top of the first screen. */
+  @media (min-width: 1100px) {
+    .pubs {
+      display: grid;
+      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+      column-gap: var(--space-3xl);
+      align-items: start;
+    }
+
+    .side {
+      position: sticky;
+      top: calc(var(--head-h, 4.5rem) + var(--space-lg));
+      max-height: calc(100svh - var(--head-h, 4.5rem) - var(--space-xl));
+      overflow-y: auto;
+      scrollbar-width: none;
+      /* Room for the title's ascenders inside the scroll box. */
+      padding-top: var(--space-2);
+      margin-top: calc(-1 * var(--space-2));
+    }
+
+    .side :global(.mast) {
+      margin-bottom: 0;
+    }
+
+    .side :global(.mast-title) {
+      font-size: var(--fs-display);
+    }
+
+    .side :global(.page-statement) {
+      max-width: none;
+      margin-top: var(--space-md);
+      font-size: var(--fs-lead);
+      line-height: var(--lh-snug);
+      letter-spacing: var(--track-snug);
+    }
+
+    .side .pubs-abstract {
+      font-size: var(--fs-ui);
+      line-height: var(--lh-body);
+    }
+
+    .side .pubs-console {
+      margin-top: var(--space-lg);
+    }
+
+    .side :global(.seek) {
+      gap: var(--space-2);
+    }
+
+    .side :global(.seek-lead),
+    .side :global(.seek input) {
+      font-size: var(--fs-ui);
+    }
+
+    /* The parts as a short list, the chosen one in ink with a rule. */
+    .side .kinds {
+      position: static;
+      flex-direction: column;
+      gap: 0;
+      margin-top: var(--space-xl);
+      border-bottom: 0;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .side .kind {
+      justify-content: space-between;
+      margin: 0;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .side .kind[aria-selected='true'] {
+      border-bottom-color: var(--color-border);
+      box-shadow: inset 2px 0 0 var(--color-text);
+      padding-left: var(--space-3);
+    }
+
+    .list {
+      min-width: 0;
+    }
+
+    .list .sec-scope {
+      margin-top: 0;
+    }
+
+    .list .refs {
+      margin-top: var(--space-md);
+    }
+  }
+
+  /* Large screens: a wider side, and the tables of days and sections
+     (lists, not reading text) allowed past the reading measure. */
+  @media (min-width: 1600px) {
+    .pubs {
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    }
+
+    .ref-parts {
+      max-width: 52rem;
+    }
+  }
+
+  /* Below it, one column: the side's parts become the tabs held under
+     the site bar. */
+  @media (max-width: 1099px) {
+    .side {
+      display: contents;
+    }
+  }
+
+  /* Phones: one column, the number on the details line. */
+  @media (max-width: 600px) {
+    .ref {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-lg) 0;
+    }
+
+    .ref-n {
+      padding-top: 0;
+      margin-bottom: var(--space-1);
+    }
+
+    .ref-parts {
+      grid-column: 1;
+    }
+
+    .ref-rows li {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      font-size: var(--fs-small);
+    }
+
+    .row-m {
+      grid-column: 2;
+    }
+
+    .kinds {
+      gap: var(--space-lg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kind { transition: none; }
+  }
+</style>
+
+<script is:inline>
+(function () {
+  var pubs = document.querySelector('.pubs');
+  var q = document.getElementById('pubs-q');
+  if (!pubs || !q) return;
+  var refs = [].slice.call(pubs.querySelectorAll('.ref'));
+  var secs = [].slice.call(pubs.querySelectorAll('.pubs-sec'));
+  var tabs = [].slice.call(pubs.querySelectorAll('.kind'));
+  var count = document.getElementById('pubs-count');
+  var none = document.getElementById('pubs-none');
+  var seek = q.closest('.seek');
+  var clear = document.getElementById('pubs-clear');
+
+  /* The switch: one part shown at a time, remembered in the address so a
+     link or the back button returns to the same part. */
+  function show(kind, push) {
+    if (!secs.some(function (s) { return s.dataset.kind === kind; })) kind = secs[0].dataset.kind;
+    secs.forEach(function (s) { s.classList.toggle('shown', s.dataset.kind === kind); });
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.kind === kind ? 'true' : 'false'); });
+    if (push) history.replaceState(null, '', '#' + kind);
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (q.value) { q.value = ''; apply(); }
+      show(t.dataset.kind, true);
+      var top = pubs.querySelector('.kinds').getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight) pubs.querySelector('.kinds').scrollIntoView();
+    });
+  });
+
+  /* Search: every word typed must appear in a piece's title, summary,
+     area, topics or section titles. While searching, both parts show
+     their matches, and each tab says how many it holds. */
+  function apply() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    refs.forEach(function (r) {
+      var ok = words.every(function (w) { return r.dataset.text.indexOf(w) !== -1; });
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    secs.forEach(function (s) { s.hidden = words.length > 0 && !s.querySelector('.ref:not([hidden])'); });
+    tabs.forEach(function (t) {
+      var c = t.querySelector('.kind-c');
+      var sec = document.getElementById(t.dataset.kind);
+      c.textContent = words.length ? sec.querySelectorAll('.ref:not([hidden])').length + ' of ' + c.dataset.total : c.dataset.total;
+    });
+    pubs.classList.toggle('searching', words.length > 0);
+    seek.classList.toggle('has-value', q.value.length > 0);
+    none.hidden = shown > 0;
+    count.textContent = words.length ? shown + ' of ' + refs.length + ' match' : '';
+  }
+  q.addEventListener('input', apply);
+  clear.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
+
+  document.addEventListener('keydown', function (e) {
+    var el = document.activeElement;
+    var typing = el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+    if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); q.focus(); }
+    else if (e.key === 'Escape' && el === q) { q.value = ''; apply(); q.blur(); }
+  });
+
+  // A link to a piece (/blog#roc-curve-auc) opens the part it is in.
+  function fromHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var target = id && document.getElementById(id);
+    var sec = target && (target.classList.contains('pubs-sec') ? target : target.closest('.pubs-sec'));
+    show(sec ? sec.dataset.kind : secs[0].dataset.kind, false);
+    if (target && target !== sec) target.scrollIntoView();
+  }
+  addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>

@@ -1,0 +1,192 @@
+---
+/* Plates are ink on old paper. Rather than blend that paper away (which
+   Safari draws as a box whenever the plate also has a mask, a filter or a
+   transform), each plate's paper is lifted out once, in the browser: the
+   common paper colour becomes transparent and only the ink is left, so the
+   plate sits on the page with no blending at all. Any image marked
+   data-ink gets this, including ones added later.
+
+   It costs the page next to nothing: the work runs in a worker, at the
+   size the plate is shown rather than the size of the scan, only as a
+   plate nears the screen, and each result is kept, so a page seen before
+   pays nothing at all. */
+---
+
+<style is:global>
+  /* A plate waits, unseen, the moment its inked copy takes, so it never
+     shows one picture and then another. Only if that runs late is the
+     original shown meanwhile, its paper multiplied away into the page's. */
+  img[data-ink]:not(.inked):not(.ink-late) { visibility: hidden; }
+  img[data-ink].ink-late:not(.inked) { mix-blend-mode: multiply; }
+  html.dark img[data-ink].ink-late:not(.inked) { mix-blend-mode: screen; }
+</style>
+
+<script is:inline>
+(function () {
+  var imgs = document.querySelectorAll('img[data-ink]');
+  if (!imgs.length) return;
+  function show(img) {
+    if (img.classList.contains('inked')) return;
+    img.classList.add('inked');
+    img.dispatchEvent(new Event('inked'));
+  }
+  if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) { imgs.forEach(show); return; }
+
+  // Bump the version whenever the inking changes, to drop old results.
+  var STORE = 'ink-v5';
+
+  var work = function () {
+    var STORE = '__STORE__';
+    function pct(h, n) { for (var v = 0, s = 0; v < 256; v++) { s += h[v]; if (s >= n * 0.88) return v; } return 255; }
+
+    // Paper becomes transparent; what is darker than it is ink, with its
+    // colour as it would be on white. A plate's own look is drawn in here
+    // too, once, rather than by the browser on every paint: 'gray' is the
+    // engraving's grey with its contrast raised, and a feather thins its
+    // edges into the paper as an oval.
+    function ink(bmp, width, gray, feather) {
+      var w = Math.min(width, bmp.width), h = Math.round(bmp.height * w / bmp.width);
+      var c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(bmp, 0, 0, w, h);
+      bmp.close();
+      var d = x.getImageData(0, 0, w, h), p = d.data, n = 0, clear = 0;
+      var hr = new Uint32Array(256), hg = new Uint32Array(256), hb = new Uint32Array(256);
+      for (var i = 0; i < p.length; i += 32, n++) { hr[p[i]]++; hg[p[i + 1]]++; hb[p[i + 2]]++; }
+      // Each channel measured against its paper, as a table, once.
+      var lr = new Uint8Array(256), lg = new Uint8Array(256), lb = new Uint8Array(256);
+      var pr = Math.max(1, pct(hr, n)), pg = Math.max(1, pct(hg, n)), pb = Math.max(1, pct(hb, n));
+      for (var v = 0; v < 256; v++) {
+        lr[v] = Math.min(255, v * 255 / pr); lg[v] = Math.min(255, v * 255 / pg); lb[v] = Math.min(255, v * 255 / pb);
+      }
+      var inv = new Float32Array(256);
+      for (var a = 1; a < 256; a++) inv[a] = 255 / a;
+      var fx = new Float32Array(w);
+      for (var xx = 0; xx < w; xx++) { var u = (xx + 0.5) / w * 2 - 1; fx[xx] = u * u; }
+      for (var j = 0, q = 0; j < p.length; j += 4, q++) {
+        var r = lr[p[j]], g = lg[p[j + 1]], b = lb[p[j + 2]];
+        var m = r < g ? (r < b ? r : b) : (g < b ? g : b), al = 255 - m;
+        if (al < 13) { p[j + 3] = 0; clear++; continue; }
+        var k = inv[al];
+        r = 255 - (255 - r) * k; g = 255 - (255 - g) * k; b = 255 - (255 - b) * k;
+        if (gray) {
+          var l = (0.2126 * r + 0.7152 * g + 0.0722 * b - 127.5) * 1.35 + 127.5;
+          r = g = b = l < 0 ? 0 : l > 255 ? 255 : l;
+        }
+        if (feather) {
+          var vy = ((q / w | 0) + 0.5) / h * 2 - 1, rr = Math.sqrt(fx[q % w] + vy * vy);
+          if (rr >= 1) { p[j + 3] = 0; continue; }
+          if (rr > feather) al *= 1 - (rr - feather) / (1 - feather);
+        }
+        p[j] = r; p[j + 1] = g; p[j + 2] = b;
+        p[j + 3] = al;
+      }
+      x.putImageData(d, 0, 0);
+      // A photograph has little paper to lift: a drawing clears four
+      // fifths of itself or more, a photograph well under that.
+      c.photo = clear < p.length / 4 * 0.7;
+      return c;
+    }
+
+    // The page hands over the image it already has, so nothing is fetched
+    // twice. A PNG is quick to make, so the plate is shown with it at once;
+    // the smaller WebP is made after, and kept for the next visit.
+    onmessage = async function (e) {
+      var c;
+      try { c = ink(e.data.bmp, e.data.width, e.data.gray, e.data.feather); postMessage({ id: e.data.id, photo: c.photo, blob: await c.convertToBlob({ type: 'image/png' }) }); }
+      catch (err) { return postMessage({ id: e.data.id, blob: null }); }
+      try {
+        var keep = await c.convertToBlob({ type: 'image/webp', quality: 0.9 });
+        var store = await caches.open(STORE);
+        await store.put(e.data.key, new Response(keep, { headers: { 'content-type': keep.type, 'x-photo': c.photo ? '1' : '0' } }));
+      } catch (_) {}
+    };
+  };
+
+  var src = '(' + work.toString().replace('__STORE__', STORE) + ')()';
+  var worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  var list = Array.prototype.slice.call(imgs);
+
+  // Old results go when the inking changes.
+  if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf('ink-') === 0 && k !== STORE) caches.delete(k); }); }).catch(function () {});
+
+  // The new image is decoded before it goes in, so the plate never shows
+  // an empty frame between the two (Safari does, otherwise).
+  // A photograph is marked, so a dark page can show it as a photograph
+  // rather than as ink.
+  function swap(img, blob, photo) {
+    if (!blob) return show(img);
+    if (photo) img.classList.add('photo');
+    var u = URL.createObjectURL(blob), pre = new Image();
+    pre.src = u;
+    (pre.decode ? pre.decode() : Promise.resolve()).catch(function () {}).then(function () {
+      // A srcset would win over the new src, so it goes.
+      img.removeAttribute('srcset');
+      img.src = u;
+      show(img);
+    });
+  }
+  worker.onmessage = function (e) { swap(list[e.data.id], e.data.blob, e.data.photo); };
+
+  // The width it is shown at, in device pixels, rounded up to a few
+  // steps so the stored results are shared between nearby screen sizes.
+  function width(img) {
+    var w = Math.ceil((img.getBoundingClientRect().width || 800) * Math.min(2, devicePixelRatio || 1));
+    return Math.min(1600, Math.ceil(w / 400) * 400);
+  }
+
+  function loaded(img) {
+    return new Promise(function (ok, no) {
+      if (img.complete && img.naturalWidth) return ok();
+      img.addEventListener('load', ok, { once: true });
+      img.addEventListener('error', no, { once: true });
+    });
+  }
+
+  // A plate seen before comes straight from the store; a new one is drawn
+  // from the copy the page already loaded and inked in the worker.
+  function start(img) {
+    loaded(img).then(function () {
+      setTimeout(function () { img.classList.add('ink-late'); }, 400);
+    }, function () {});
+    // data-ink may ask for 'gray', and for a 'feather' (the oval's solid
+    // part, as a fraction) where the plate's own CSS would mask one.
+    var opts = (img.getAttribute('data-ink') || '').split(' ');
+    var gray = opts.indexOf('gray') !== -1, feather = 0;
+    opts.forEach(function (o) {
+      var f = /^feather-(\d+)(?:@(\d+))?$/.exec(o);
+      if (f && (!f[2] || matchMedia('(max-width: ' + f[2] + 'px)').matches)) feather = f[1] / 100;
+    });
+    var id = list.indexOf(img), w = width(img);
+    var key = img.getAttribute('src') + '#ink' + w + (gray ? 'g' : '') + (feather ? 'f' + feather : '');
+    var stored = window.caches
+      ? caches.open(STORE).then(function (s) { return s.match(key); }).catch(function () {})
+      : Promise.resolve();
+    stored.then(function (hit) {
+      if (hit) return hit.blob().then(function (b) { swap(img, b, hit.headers.get('x-photo') === '1'); });
+      return loaded(img)
+        .then(function () { return createImageBitmap(img); })
+        .then(function (bmp) { worker.postMessage({ id: id, key: key, width: w, gray: gray, feather: feather, bmp: bmp }, [bmp]); });
+    }).catch(function () { show(img); });
+  }
+
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      start(en.target);
+    });
+  }, { rootMargin: '800px 0px' });
+  // A header plate is wanted at once, not when an observer gets round to
+  // it; the rest start as they near the screen.
+  list.forEach(function (img) {
+    if (img.getAttribute('fetchpriority') === 'high') start(img);
+    else io.observe(img);
+  });
+
+  // And whatever happens, a loaded plate is never left hidden: after two
+  // seconds it shows as it is.
+  setTimeout(function () {
+    list.forEach(function (img) { if (img.complete && img.naturalWidth) img.classList.add('ink-late'); });
+  }, 2000);
+})();
+</script>

@@ -1,0 +1,870 @@
+---
+/* The head of an index page: each drawing rebuilt from thousands of
+   particles of ink. They drift in as scattered dust and settle into the
+   strokes, denser where the ink is darker; the drawing holds and
+   breathes; then it lets go into a slow current, and the same particles
+   gather into the next drawing. A pointer moving through parts the ink,
+   and it closes again behind it. A small index names the drawing, with a
+   row of segments for where it sits in the set. On a phone it has a band
+   of its own above the words; scrolling away lifts it and lets it fade.
+
+   Each scan is read once: its paper dropped, and points sampled from its
+   ink in proportion to how dark it is. Drawn on one canvas, in the
+   theme's ink, and paused whenever it is out of sight. */
+interface Props { sketches: string[]; credits: { title: string; by: string; india?: boolean; note?: string; open?: boolean }[] }
+const { sketches, credits } = Astro.props;
+import PlateCredit from './PlateCredit.astro';
+---
+
+<div class="plate" data-sketches={JSON.stringify(sketches)} data-credits={JSON.stringify(credits)}>
+  <canvas class="plate-canvas" aria-hidden="true"></canvas>
+  <div class="plate-art" aria-hidden="true"></div>
+  <PlateCredit credits={credits} />
+  <button type="button" class="plate-all" aria-label="All drawings" title="All drawings"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">{[3, 9, 15].flatMap(y => [3, 9, 15].map(x => <circle cx={x} cy={y} r="1.6" />))}</svg></button>
+  <dialog class="plate-index" aria-label="All drawings">
+    <div class="pi-bar"><button type="button" class="pi-close" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg></button></div>
+    <div class="pi-body">
+    {[['India', true], ['Elsewhere', false]].map(([name, ind]) => (
+      <section>
+        <h2>{name}</h2>
+        <ol>
+          {credits.map((c, i) => !!c.india === ind && (
+            <li><button type="button" data-i={i}>
+              <span class="pi-t">{c.title}</span>
+              <span class="pi-by">{c.by}</span>
+              {c.note && <span class="pi-note">{c.note}</span>}
+            </button></li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    </div>
+  </dialog>
+</div>
+
+<style is:global>
+  /* The way into the whole collection: small, quiet, out of the drawing's way. */
+  .plate-all {
+    position: absolute;
+    top: calc(var(--head-h, 4.5rem) + 0.25rem);
+    right: max(24px, 2vw);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    opacity: 0.7;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity var(--dur-base) ease, color var(--dur-base) ease;
+  }
+  .plate-all svg { fill: currentColor; }
+  .plate-all:hover, .plate-all:focus-visible { opacity: 1; color: var(--color-accent); }
+  @media (max-width: 759px) { .plate-all { right: 6px; } }
+
+  .plate-index {
+    width: min(760px, calc(100vw - 32px));
+    max-height: min(82svh, 900px);
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+    color: var(--color-text);
+    overflow: hidden;
+    pointer-events: auto;   /* the page's head lets clicks through to the drawing; the index must not */
+  }
+  .plate-index[open] { display: flex; flex-direction: column; }
+  .plate-index::backdrop { background: color-mix(in srgb, var(--color-bg) 55%, transparent); backdrop-filter: blur(6px); }
+  /* Only the list scrolls; the page behind stays where it was. */
+  html:has(.plate-index[open]) { overflow: hidden; }
+  .plate-index .pi-bar { flex: none; display: flex; justify-content: flex-end; padding: var(--space-2) var(--space-2) 0; }
+  .plate-index .pi-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: auto;
+    padding: 0 var(--space-6, 2rem) var(--space-6, 2rem);
+  }
+  .plate-index .pi-close {
+    display: grid; place-items: center;
+    width: 36px; height: 36px; padding: 0;
+    border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-base) var(--ease-out);
+  }
+  .plate-index .pi-close svg { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+  .plate-index .pi-close:hover, .plate-index .pi-close:focus-visible { color: var(--color-accent); border-color: var(--color-accent); transform: rotate(90deg); }
+  @media (max-width: 759px) { .plate-index .pi-body { padding: 0 var(--space-4) var(--space-6); } }
+  .plate-index h2 {
+    margin: 0 0 var(--space-2, 0.5rem);
+    font-family: var(--font-sans); font-size: var(--fs-label); font-weight: var(--fw-medium);
+    text-transform: uppercase; letter-spacing: var(--track-label); color: var(--color-text-muted);
+  }
+  .plate-index section + section { margin-top: var(--space-6, 2rem); }
+  .plate-index ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 var(--space-6, 2rem); }
+  .plate-index li { border-top: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); }
+  .plate-index li button {
+    display: grid; gap: var(--space-0-5); width: 100%; padding: var(--space-3) 0; border: 0; background: none;
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .plate-index .pi-t { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-small); line-height: var(--lh-snug); }
+  .plate-index .pi-by { font-family: var(--font-sans); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--color-text-muted); }
+  .plate-index .pi-note { margin-top: var(--space-0-5); font-size: var(--fs-small); line-height: var(--lh-snug); color: var(--color-text-muted); }
+  .plate-index li button:hover .pi-t { color: var(--color-accent); }
+</style>
+
+<style is:global>
+  .plate {
+    --scroll: 0;
+    --cycle: 9s;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    /* The whole window, free of the reading column's measure. */
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    height: 100svh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: calc(1 - var(--scroll));
+    transform: translateY(calc(var(--scroll) * -6svh));
+  }
+  .plate .plate-canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; }
+
+  /* Where the drawing forms: the open middle, between the name and the sentence. */
+  .plate-art {
+    pointer-events: auto;
+    cursor: pointer;
+    position: absolute;
+    top: calc(var(--head-h, 4.5rem) + 1.5svh);
+    left: 50%;
+    width: min(70vw, 110svh);
+    height: 46svh;
+    transform: translateX(-50%);
+  }
+
+  /* Roving: the drawing's place is in the page, so the plate is part of
+     the page and scrolls with it natively; nothing chases the scroll. */
+  .plate.roving {
+    position: absolute;
+    height: 100svh;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .plate.roving .plate-art { pointer-events: none; }
+  .plate.roving .plate-all { display: none; }
+
+  /* While the note is open, the drawing steps back for the reading. */
+  body:has(.first-screen .why[open]) .plate { opacity: 0.1; transition: opacity var(--dur-base) ease; }
+
+  @media (min-width: 760px) and (max-height: 900px) {
+    .plate-art { height: 32svh; }
+  }
+  @media (min-width: 760px) and (max-height: 700px) {
+    .plate-art { height: 27svh; }
+  }
+
+  @media (max-width: 759px) {
+    .plate-art { top: calc(var(--head-h, 5.4rem) + 0.5rem); width: calc(100% - 2rem); height: 29svh; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plate { transform: none; }
+  }
+</style>
+
+<script>
+// Started once the page is read, so a page's places for the drawing exist.
+(function (run) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run(); })(function () {
+  var plate = document.querySelector('.plate');
+  if (!plate) return;
+  var canvas = plate.querySelector('canvas'), ctx = canvas.getContext('2d');
+  var art = plate.querySelector('.plate-art');
+  var list = JSON.parse(plate.dataset.sketches), credits = JSON.parse(plate.dataset.credits);
+  // Ask for each drawing at the width this screen needs, not the largest.
+  (function () {
+    var need = Math.min(1600, Math.ceil(Math.max(innerWidth * 0.95, innerHeight * 0.6) * Math.min(innerWidth < 760 ? 3 : 2, devicePixelRatio || 1) / 200) * 200);
+    list = list.map(function (u) { return u.replace('w_1600', 'w_' + need); });
+  })();
+  var allList = list.slice(), allCredits = credits.slice();
+  // Roving: a page may give each of its parts a place for the drawing
+  // (.plate-slot, holding in data-set the drawings that belong there). The
+  // drawing then forms in the part being read, moves with it as the page
+  // scrolls, and pours into the next part's place when you reach it.
+  var slots = [].slice.call(document.querySelectorAll('.plate-slot[data-set]'));
+  var roving = slots.length > 0, base = 0, dy = 0, switchToken = 0;
+  // Start in the place that is on show (a page may hide all but one).
+  var slot = roving ? (slots.filter(function (el) { return el.offsetParent; })[0] || slots[0]) : null;
+  // A place's drawings, in a new order every time it is shown.
+  function setOf(el) {
+    var a = []; try { a = JSON.parse(el.dataset.set); } catch (e) {}
+    for (var i = a.length - 1; i > 0; i--) { var r = (Math.random() * (i + 1)) | 0, t = a[i]; a[i] = a[r]; a[r] = t; }
+    return a;
+  }
+  if (roving) plate.classList.add('roving');
+  // A different set and order on every visit, alternating one Indian drawing and
+  // one from elsewhere: each group shuffled, then interleaved, starting
+  // with either.
+  if (roving) {
+    var set0 = setOf(slot);
+    list = set0.map(function (i) { return allList[i]; });
+    credits = set0.map(function (i) { return allCredits[i]; });
+  } else (function () {
+    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var r = (Math.random() * (i + 1)) | 0, t = a[i]; a[i] = a[r]; a[r] = t; } return a; }
+    var ind = [], oth = [];
+    credits.forEach(function (c, i) { (c.india ? ind : oth).push(i); });
+    // Each page keeps a larger pool; a visit draws seven of each from it.
+    shuffle(ind); shuffle(oth); ind = ind.slice(0, 7); oth = oth.slice(0, 7);
+    var first = Math.random() < 0.5 ? ind : oth, second = first === ind ? oth : ind, o = [];
+    for (var k = 0; k < Math.max(ind.length, oth.length); k++) { if (k < first.length) o.push(first[k]); if (k < second.length) o.push(second[k]); }
+    list = o.map(function (i) { return list[i]; }); credits = o.map(function (i) { return credits[i]; });
+  })();
+  var nextBtn = plate.querySelector('.plate-meta');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FORM = 3400, HOLD = 4200, LET = 3600;
+  plate.style.setProperty('--cycle', (FORM + HOLD + LET) / 1000 + 's');
+
+  var W = 0, H = 0, dpr = 1, N = 0;
+  var px, py, vx, vy, tx, ty, ta;                // position, drift, target
+  var sx, sy, dl, sw, ar, ph, ca, oa, fx, fy;     // start, delay, swirl, arc, phase, alpha, pointer offset
+  var e1x, e1y, e2x, e2y, e3x, e3y;               // where each particle's three echoes sit, relative to it
+  var nox, noy, mul, gl;   // gl: when each particle answers the gather, 0 to ~0.5 of the way in                              // each particle's own offset into the current, and its own drift strength
+  // A table of random numbers, read in a shifting order: tremor without
+  // calling the random generator for every particle on every frame.
+  var RT = new Float32Array(8192); for (var ri = 0; ri < RT.length; ri++) RT[ri] = Math.random() * 2 - 1;
+  var tick = 0;
+  var images = [], targets = [], idx = 0, phase = 'form', t0 = 0;
+  var mx = -1e4, my = -1e4, INK = [34, 28, 22], RGB = 0;
+  var buf, bctx, pix, p32, BW = 0, BH = 0, mgx = 1, mgy = 1;
+
+  function size() {
+    // Phones draw at their full density (up to 3×): the drawing is small there,
+    // so it costs little, and anything less is visibly soft.
+    dpr = Math.min(innerWidth < 760 ? 3 : 2, devicePixelRatio || 1);
+    W = canvas.offsetWidth; H = canvas.offsetHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    // Particles are plotted straight into a pixel buffer and drawn up in one
+    // call: the cost hardly grows with the number of dots.
+    // At the screen's own density (up to 2x), so a phone's dots stay fine.
+    BW = Math.round(W * dpr); BH = Math.round(H * dpr);
+    DS = dpr >= 2.5 ? 4 : dpr > 1 ? 3 : 2;   // about the same dot size on every screen
+    buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
+    bctx = buf.getContext('2d'); pix = bctx.createImageData(BW, BH); p32 = new Uint32Array(pix.data.buffer);
+    var n = W < 760 ? 24000 : W < 1500 ? 22000 : 28000;
+    // A drawing in a small place takes fewer particles, or it clogs into a blot.
+    if (roving) { var ar0 = art.getBoundingClientRect(); n = Math.round(Math.max(4000, Math.min(n, ar0.width * ar0.height * 0.075))); }
+    if (n !== N) {
+      N = n;
+      var F = function () { return new Float32Array(N); };
+      px = F(); py = F(); vx = F(); vy = F(); tx = F(); ty = F(); ta = F();
+      sx = F(); sy = F(); dl = F(); sw = F(); ar = F(); ph = F(); ca = F(); oa = F(); fx = F(); fy = F();
+      e1x = F(); e1y = F(); e2x = F(); e2y = F(); e3x = F(); e3y = F(); nox = F(); noy = F(); mul = F(); gl = F();
+      // The first arrival: a soft cloud of dust around where the drawing will form.
+      var a = art.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+      var cx = a.left - c.left + a.width / 2, cy = a.top - c.top + a.height / 2;
+      for (var i = 0; i < N; i++) {
+        var g1 = Math.sqrt(-2 * Math.log(Math.random() + 1e-9)), g2 = Math.random() * 6.283;
+        px[i] = cx + Math.cos(g2) * g1 * a.width * 0.45;
+        py[i] = cy + Math.sin(g2) * g1 * a.height * 0.6;
+        dl[i] = Math.random() * 0.4;
+        sw[i] = Math.random() * 6.283;
+        ar[i] = 20 + Math.random() * 70;
+        ph[i] = Math.random() * 6.283;
+        // Two echoes at fixed random offsets, mostly near, a few far.
+        var r1 = Math.pow(Math.random(), 1.6), a1 = Math.random() * 6.283, r2 = Math.pow(Math.random(), 1.6), a2 = Math.random() * 6.283;
+        e1x[i] = Math.cos(a1) * r1; e1y[i] = Math.sin(a1) * r1; e2x[i] = Math.cos(a2) * r2; e2y[i] = Math.sin(a2) * r2;
+        var r3 = Math.pow(Math.random(), 1.3), a3 = Math.random() * 6.283;
+        e3x[i] = Math.cos(a3) * r3 * 1.3; e3y[i] = Math.sin(a3) * r3 * 1.3;
+        nox[i] = (Math.random() - 0.5) * 160; noy[i] = (Math.random() - 0.5) * 160;
+        mul[i] = 0.5 + Math.pow(Math.random(), 1.5) * 1.2;
+      }
+    }
+    targets = [];
+  }
+  // Fit the drawing to the free space of the opening: from under the
+  // header to just above the page's name. The credit sits at the foot of
+  // that space, always clear of the name, and the drawing takes everything
+  // above it. CSS places them until this runs.
+  var meta = plate.querySelector('.plate-meta'), fitted = '';
+  function layout() {
+    if (roving) return place();
+    var head = document.querySelector('header'), below = document.querySelector('.first-screen .page-name') || document.querySelector('.first-screen .page-statement');
+    if (!head || !below) return false;
+    var top0 = plate.getBoundingClientRect().top;
+    var from = head.getBoundingClientRect().bottom - top0 + 12;
+    var to = below.getBoundingClientRect().top - top0 - (innerWidth < 760 ? 14 : 22);
+    // A short window leaves the drawing little room; it keeps a floor and
+    // may run behind the name, but the credit never does.
+    var ch = meta.offsetHeight, h = Math.max(120, Math.round(to - from - ch - 10));
+    var key = from + ':' + h + ':' + to + ':' + innerWidth;
+    if (key === fitted) return false;
+    fitted = key;
+    art.style.top = Math.round(from) + 'px';
+    art.style.height = h + 'px';
+    // Nearly the whole width: a wide drawing spreads across the screen, a
+    // tall one takes the full height; each keeps its own proportions.
+    art.style.width = Math.round(innerWidth - (innerWidth < 760 ? 32 : Math.max(48, innerWidth * 0.04))) + 'px';
+    meta.style.top = Math.round(to - ch) + 'px';
+    return true;
+  }
+  // The drawing's area: the slot, where it is now on the screen.
+  // Where the slot sits relative to the plate. On a wide screen the plate is
+  // fixed to the screen (its top is 0); on a phone it is part of the page
+  // and scrolls with it natively, so nothing has to follow at all.
+  function plateTop() { return plate.getBoundingClientRect().top; }
+  // Nowhere to draw (the place is folded away or not shown): clear the ink.
+  function hide() {
+    visible = false;
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    meta.style.opacity = '0';
+  }
+  function place() {
+    var r = slot.getBoundingClientRect(), mh = meta.offsetHeight, pt = plateTop();
+    if (r.width < 60 || r.height < 120) { hide(); return false; }
+    // A place found again (after a layout pass saw none): draw again.
+    visible = true; meta.style.opacity = '';
+    canvas.style.clipPath = '';
+    base = r.top - pt; shift = 0; bakeDue = false; clearTimeout(bakeT);
+    canvas.style.transform = ''; meta.style.transform = 'translateX(-50%)';
+    art.style.transform = 'none';
+    art.style.left = Math.round(r.left) + 'px';
+    art.style.top = Math.round(r.top - pt) + 'px';
+    art.style.width = Math.round(r.width) + 'px';
+    art.style.height = Math.round(r.height - mh - 14) + 'px';
+    meta.style.top = Math.round(r.bottom - pt - mh) + 'px';
+    meta.style.left = Math.round(r.left + r.width / 2) + 'px';
+    fitted = '';
+    return true;
+  }
+  // Follow the slot as the page scrolls. While the page moves, the canvas
+  // and its credit move with it by transform alone, which every device does
+  // smoothly, even mid-fling on a phone. Once it rests, the shift is folded
+  // into the ink itself (in a frame that also redraws, so nothing jumps),
+  // but only while the place is on screen, so the drawing never ends up
+  // outside the canvas.
+  var scrolledAt = 0, shift = 0, bakeT = 0, bakeDue = false;
+  function follow() {
+    var r = slot.getBoundingClientRect();
+    if (!r.width) { if (visible) hide(); return; }
+    meta.style.opacity = '';
+    visible = r.bottom > -innerHeight * 0.6 && r.top < innerHeight * 1.6;
+    shift = r.top - plateTop() - base;
+    if (!shift) { if (canvas.style.transform) { canvas.style.transform = ''; meta.style.transform = 'translateX(-50%)'; } return; }
+    canvas.style.transform = shift ? 'translate3d(0,' + shift.toFixed(1) + 'px,0)' : '';
+    meta.style.transform = 'translate(-50%,' + shift.toFixed(1) + 'px)';
+    scrolledAt = performance.now();
+    clearTimeout(bakeT);
+    bakeT = setTimeout(function () { bakeDue = true; }, 160);
+  }
+  function bake() {
+    bakeDue = false;
+    var r = slot.getBoundingClientRect(), pt = plateTop(), d = r.top - pt - base;
+    if (!d || r.bottom < 0 || r.top > innerHeight) return;
+    if (py) for (var i = 0; i < N; i++) { py[i] += d; ty[i] += d; }
+    targets.forEach(function (T) { if (!T) return; for (var j = 0; j < T.y.length; j++) T.y[j] += d; if (T.ink) T.iy += d; });
+    art.style.top = Math.round(r.top - pt) + 'px';
+    meta.style.top = Math.round(r.bottom - pt - meta.offsetHeight) + 'px';
+    base = r.top - pt; shift = 0;
+    canvas.style.transform = ''; meta.style.transform = 'translateX(-50%)';
+  }
+  // Reaching another part: its drawings, poured in from where the ink is.
+  function switchTo(el) {
+    // The same place, already drawn in: nothing to do. (Shown again after
+    // being hidden, it is drawn afresh.)
+    if (el === slot && visible) return;
+    var token = ++switchToken;
+    slot = el;
+    var set1 = setOf(el);
+    list = set1.map(function (i) { return allList[i]; });
+    credits = set1.map(function (i) { return allCredits[i]; });
+    images = []; targets = []; idx = 0;
+    if (!place()) return;
+    size(); visible = true; meta.style.opacity = '';
+    plate.classList.remove('settled');
+    load(0, function () { if (token !== switchToken) return; begin(performance.now()); if (reduce) still(); });
+  }
+
+  // The words come after this script in the page, so fit once they exist,
+  // again when the fonts settle, and whenever the opening changes size.
+  function refit() { if (layout() && images[idx]) { targets = []; size(); aim(); if (reduce) still(); } }
+  function watch() {
+    refit();
+    if (document.fonts) document.fonts.ready.then(refit);
+    var fs = document.querySelector('.first-screen');
+    if (fs && window.ResizeObserver) new ResizeObserver(refit).observe(fs);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+
+  function ink() {
+    INK = document.documentElement.classList.contains('dark') ? [225, 228, 232] : [34, 28, 22];
+    RGB = (INK[2] << 16) | (INK[1] << 8) | INK[0];
+  }
+
+  // Points of ink from a scan, sampled in proportion to how dark it is,
+  // placed in the drawing's area and fading out towards its edge.
+  // The fade at a picture's edge: a thin soft margin for an open drawing,
+  // an oval for a picture that fills its frame.
+  function edgeFade(nx, ny, open) {
+    if (open) { var ex = (1 - Math.abs(nx)) / 0.04, ey = (1 - Math.abs(ny)) / 0.04; return (ex < 1 ? ex : 1) * (ey < 1 ? ey : 1); }
+    var r = Math.sqrt(nx * nx + ny * ny);
+    return r <= 0.62 ? 1 : r >= 1 ? 0 : 1 - (r - 0.62) / 0.38;
+  }
+  function sample(im) {
+    var a = art.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+    var k = Math.min(a.width / im.width, a.height / im.height) * (W < 760 ? 1 : 0.5);   // small screens read at full size
+    var w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+    var o = document.createElement('canvas'); o.width = w; o.height = h;
+    var g = o.getContext('2d', { willReadFrequently: true });
+    var m = 0.07;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);   // a transparent PNG is paper, not ink
+    g.drawImage(im, im.width * m, im.height * m, im.width * (1 - 2 * m), im.height * (1 - 2 * m), 0, 0, w, h);
+    var p = g.getImageData(0, 0, w, h).data, n = w * h, L = new Float32Array(n), B = new Float32Array(n), S = new Float32Array(n), lums = [];
+    for (var i = 0; i < n; i++) L[i] = 0.299 * p[i * 4] + 0.587 * p[i * 4 + 1] + 0.114 * p[i * 4 + 2];
+    for (i = 0; i < n; i += 16) lums.push(L[i]);
+    lums.sort(function (x, y) { return x - y; });
+    var lo = lums[Math.floor(lums.length * 0.03)], hi = Math.max(lo + 1, lums[Math.floor(lums.length * 0.9)]), span = hi - lo;
+    // How much darker each point is than its neighbourhood (a box blur, twice):
+    // the edges and features that make a painting or a photo legible, where
+    // darkness alone would pool the ink in its shadows.
+    var R = Math.max(2, Math.round(Math.max(w, h) / 70));
+    function blur(src, dst, sx, sy, len, cnt) {
+      for (var l = 0; l < cnt; l++) {
+        var o0 = l * sy, acc = 0, q2;
+        for (q2 = 0; q2 < R && q2 < len; q2++) acc += src[o0 + q2 * sx];
+        for (q2 = 0; q2 < len; q2++) {
+          if (q2 + R < len) acc += src[o0 + (q2 + R) * sx];
+          if (q2 - R - 1 >= 0) acc -= src[o0 + (q2 - R - 1) * sx];
+          dst[o0 + q2 * sx] = acc / (Math.min(len - 1, q2 + R) - Math.max(0, q2 - R) + 1);
+        }
+      }
+    }
+    blur(L, S, 1, w, w, h); blur(S, B, w, 1, h, w); blur(B, S, 1, w, w, h); blur(S, B, w, 1, h, w);
+    function inkAt(q) { var dk = Math.max(0, Math.min(1, (hi - L[q]) / span)); return 0.5 * dk * dk + 2.2 * Math.max(0, (B[q] - L[q]) / span); }
+    // A drawing on an open sheet shows whole; a photo or a full painting
+    // fades out through an oval, so it never ends in a hard rectangle.
+    var open = !!im.open;
+    var cx = [], cy = [], cv = [];
+    for (var y = 0, q = 0; y < h; y++) for (var x = 0; x < w; x++, q++) {
+      var v = inkAt(q);
+      v *= edgeFade((x / w - 0.5) * 2, (y / h - 0.5) * 2, open);
+      if (v > 0.22) { cx.push(x); cy.push(y); cv.push(Math.min(1, v)); }
+    }
+    var up = W < 760 ? 1 : 2, ox = a.left - c.left + (a.width - w * up) / 2, oy = a.top - c.top + (a.height - h * up) / 2;
+    var T = { x: new Float32Array(N), y: new Float32Array(N), a: new Float32Array(N), im: im, ink: null, open: open };
+    for (var j = 0, tries = 0; j < N && cx.length && tries < N * 40; tries++) {
+      var r2 = (Math.random() * cx.length) | 0;
+      if (Math.random() > cv[r2]) continue;
+      T.x[j] = ox + (cx[r2] + Math.random()) * up;
+      T.y[j] = oy + (cy[r2] + Math.random()) * up;
+      T.a[j] = 0.35 + cv[r2] * 0.65;
+      j++;
+    }
+    for (var filled = j; j < N; j++) { var r3 = (Math.random() * Math.max(1, filled)) | 0; T.x[j] = T.x[r3]; T.y[j] = T.y[r3]; T.a[j] = filled ? T.a[r3] * 0.6 : 0; }
+    return T;
+  }
+
+  // Pair particles with the new drawing's points along a sweep at a random
+  // angle: neighbours go to neighbours, so the ink flows across like a tide
+  // instead of criss-crossing, and each change runs in a new direction.
+  // The drawing's own ink as one clean image, built once: it fades in under
+  // the dots as they settle, so the finished drawing reads clearly.
+  var curT = null;
+  function inkOf(T) {
+    var im = T.im, a = art.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+    var k = Math.min(a.width / im.width, a.height / im.height), w = im.width * k, h = im.height * k;
+    var o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w * dpr)); o.height = Math.max(1, Math.round(h * dpr));
+    var g = o.getContext('2d', { willReadFrequently: true }), m = 0.07;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height);
+    g.drawImage(im, im.width * m, im.height * m, im.width * (1 - 2 * m), im.height * (1 - 2 * m), 0, 0, o.width, o.height);
+    var d = g.getImageData(0, 0, o.width, o.height), p = d.data, lums = [];
+    for (var i = 0; i < p.length; i += 64) lums.push(0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]);
+    lums.sort(function (x, y) { return x - y; });
+    var hi = Math.max(1, lums[Math.floor(lums.length * 0.6)]);
+    for (var y = 0, q = 0; y < o.height; y++) {
+      var ny = (y / o.height - 0.5) * 2;
+      for (var x = 0; x < o.width; x++, q += 4) {
+        var v = (0.86 - (0.299 * p[q] + 0.587 * p[q + 1] + 0.114 * p[q + 2]) / hi) / 0.55;
+        v *= edgeFade((x / o.width - 0.5) * 2, ny, T.open);
+        p[q] = INK[0]; p[q + 1] = INK[1]; p[q + 2] = INK[2]; p[q + 3] = v <= 0.05 ? 0 : Math.min(1, v) * 255;
+      }
+    }
+    g.putImageData(d, 0, 0);
+    T.ink = o; T.ix = a.left - c.left + (a.width - w) / 2; T.iy = a.top - c.top + (a.height - h) / 2; T.iw = w; T.ih = h;
+  }
+
+  function aim() {
+    var T = targets[idx] || (targets[idx] = sample(images[idx]));
+    curT = T;
+    var th = Math.random() * 6.283, c = Math.cos(th), sn = Math.sin(th);
+    var P = new Uint32Array(N), Q = new Uint32Array(N), kp = new Float32Array(N), kq = new Float32Array(N);
+    for (var i = 0; i < N; i++) { P[i] = Q[i] = i; kp[i] = px[i] * c + py[i] * sn; kq[i] = T.x[i] * c + T.y[i] * sn; }
+    P.sort(function (a, b) { return kp[a] - kp[b]; });
+    Q.sort(function (a, b) { return kq[a] - kq[b]; });
+    for (var r = 0; r < N; r++) { var a = P[r], b = Q[r]; tx[a] = T.x[b]; ty[a] = T.y[b]; ta[a] = T.a[b]; }
+  }
+
+  // The credit fades out, changes, and fades back in with the new drawing.
+  function mark() {
+    plate.classList.add('swap');
+    setTimeout(function () {
+      plate.querySelector('.plate-title').textContent = credits[idx].title;
+      plate.querySelector('.plate-by').textContent = credits[idx].by;
+      plate.classList.remove('swap');
+    }, 500);
+  }
+
+  // Where the ink goes between drawings: a random destination for every
+  // particle, spread over the whole screen and built fresh each time from
+  // the screen's own size: part an even scatter, part a few clouds of random
+  // number, place and size, in a random mix. sx/sy hold the destinations.
+  // The order particles move in: all at once but staggered, a sweep across
+  // the screen from a random side, or a ripple out from a random point.
+  // Writes a delay of 0 to 0.5 (of the phase) into arr.
+  function order(arr) {
+    var kind = (Math.random() * 3) | 0, th = Math.random() * 6.283, c = Math.cos(th), s0 = Math.sin(th);
+    var rx = Math.random() * W, ry = Math.random() * H, D = Math.sqrt(W * W + H * H);
+    for (var i = 0; i < N; i++) {
+      var u = kind === 0 ? Math.random()
+        : kind === 1 ? ((px[i] - W / 2) * c + (py[i] - H / 2) * s0) / D + 0.5
+        : Math.sqrt((px[i] - rx) * (px[i] - rx) + (py[i] - ry) * (py[i] - ry)) / D;
+      arr[i] = Math.max(0, Math.min(1, u + (Math.random() - 0.5) * 0.15)) * 0.5;
+    }
+  }
+
+  // How the ink leaves a drawing: one of four behaviours, each a coherent
+  // motion with its own character and random particulars:
+  //   0 murmuration: it lifts and follows a leader tracing a figure-eight,
+  //     a ribbon swooping across the screen like starlings;
+  //   1 smoke: it rises from the drawing, curling into plumes;
+  //   2 gust: wind takes it one way along the screen's long side, streaked;
+  //   3 vortex: it is drawn into a whirlpool round a point and spun.
+  // How the water is stirred between drawings: one physical way each time,
+  // with random particulars. 0 a vortex round a point, spinning either way;
+  // 1 a gust along the screen's long side; 2 a plume, the ink rising on its
+  // own buoyancy; 3 eddies, turbulence alone. BEH.curl scales the eddies.
+  var scattered = false, BEH = { kind: 3, curl: 1 };
+  function scatter() {
+    scattered = true;
+    var kind = (Math.random() * 4) | 0;
+    BEH = { kind: kind, curl: [0.5, 0.7, 1.2, 1.6][kind], cx: W * (0.3 + Math.random() * 0.4), cy: H * (0.3 + Math.random() * 0.35), spin: Math.random() < 0.5 ? -1 : 1 };
+    if (kind === 1) {
+      var ga = (W >= H ? 0 : Math.PI / 2) + (Math.random() - 0.5) * 0.6 + (Math.random() < 0.5 ? 0 : Math.PI);
+      BEH.gx = Math.cos(ga); BEH.gy = Math.sin(ga);
+    }
+    order(dl);
+  }
+
+  var wind = 1;   // which way the ink drifts along the screen's long side; new each transition
+  function begin(now) { aim(); mark(); phase = 'gather'; t0 = now; wind = Math.random() < 0.5 ? -1 : 1; if (gl) order(gl); }
+  function smooth(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * u * (u * (u * 6 - 15) + 10); }
+
+  // ── The current: curl noise ──
+  // A smooth 3D value noise (x, y, time), two octaves, seeded fresh on
+  // every visit. The flow is its curl, so it is divergence-free: the ink
+  // swirls and folds like smoke, never bunching up or tearing open.
+  // Computed on a coarse grid once a frame; particles read it bilinearly.
+  var perm = new Uint8Array(512);
+  (function () {
+    var p0 = []; for (var i = 0; i < 256; i++) p0[i] = i;
+    for (i = 255; i > 0; i--) { var r = (Math.random() * (i + 1)) | 0, t = p0[i]; p0[i] = p0[r]; p0[r] = t; }
+    for (i = 0; i < 512; i++) perm[i] = p0[i & 255];
+  })();
+  function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+  function h(x, y, z) { return perm[perm[perm[x & 255] + (y & 255)] + (z & 255)] / 255; }
+  function noise(x, y, z) {
+    var X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = fade(x - X), v = fade(y - Y), w = fade(z - Z);
+    var a = h(X, Y, Z), b = h(X + 1, Y, Z), c = h(X, Y + 1, Z), d = h(X + 1, Y + 1, Z);
+    var e = h(X, Y, Z + 1), f = h(X + 1, Y, Z + 1), g = h(X, Y + 1, Z + 1), k = h(X + 1, Y + 1, Z + 1);
+    var l1 = a + (b - a) * u, l2 = c + (d - c) * u, l3 = e + (f - e) * u, l4 = g + (k - g) * u;
+    var m1 = l1 + (l2 - l1) * v, m2 = l3 + (l4 - l3) * v;
+    return m1 + (m2 - m1) * w;
+  }
+  function psi(x, y, t) { return noise(x, y, t) + 0.5 * noise(x * 2.03 + 17.1, y * 2.03 - 9.4, t * 1.7); }
+
+  var CELL = 40, GX = 0, GY = 0, gu = null, gv = null;
+  // The whole flow is one stream function, multiplied by a window that falls
+  // to zero at the screen's edges: the water slides along the walls but never
+  // into them, and being incompressible it can't crowd the ink anywhere.
+  // Its parts: fine eddies (curl noise), plus the stir of this transition.
+  function grid(now, cn, cb) {
+    var gx = Math.ceil(W / CELL) + 2, gy = Math.ceil(H / CELL) + 2;
+    if (gx !== GX || gy !== GY) { GX = gx; GY = gy; gu = new Float32Array(GX * GY); gv = new Float32Array(GX * GY); }
+    // Swirls stretched along the screen's long side, so the ink streams
+    // across a wide screen and rises along a tall one.
+    var asp = W / Math.max(1, H), scx = 1 / (260 * Math.pow(Math.max(1, asp), 0.7)), scy = 1 / (260 * Math.pow(Math.max(1, 1 / asp), 0.7));
+    var t = now * 0.00009, sn = 1 / Math.sqrt(scx * scy), M = 0.12 * Math.min(W, H), e = 6;
+    var k = BEH.kind, R = Math.min(W, H) * 0.18, PI = Math.PI;
+    function sm(v) { return v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v); }
+    function S(X, Y) {
+      var win = sm(X / M) * sm((W - X) / M) * sm(Y / M) * sm((H - Y) / M);
+      if (!win) return 0;
+      // Centred on zero: noise that averages 0.75, windowed, would add one
+      // screen-wide circulation, always the same way, pulling every release
+      // toward the same corner.
+      var v = cn ? cn * sn * (psi(X * scx, Y * scy, t) - 0.75) : 0;
+      if (cb) {
+        if (k === 0) { var dx = X - BEH.cx, dy = Y - BEH.cy; v += cb * BEH.spin * 1.6 * R * Math.log(1 + (dx * dx + dy * dy) / (R * R)); }  // a swirl
+        else if (k === 1) v += cb * BEH.spin * 2.2 * H / PI * Math.sin(PI * X / W) * Math.sin(PI * Y / H);                           // one gyre, wall to wall
+        else if (k === 2) v += cb * BEH.spin * 1.8 * H / PI * Math.sin(2 * PI * X / W) * Math.sin(PI * Y / H);                       // two convection rolls
+      }
+      return v * win;
+    }
+    for (var j = 0, q = 0; j < GY; j++) for (var i = 0; i < GX; i++, q++) {
+      var X = i * CELL, Y = j * CELL;
+      gu[q] = (S(X, Y + e) - S(X, Y - e)) / (2 * e);
+      gv[q] = -(S(X + e, Y) - S(X - e, Y)) / (2 * e);
+    }
+  }
+
+  // The flow at a point, written here by at() so a frame allocates nothing.
+  var fu = 0, fv = 0;
+  function at(x, y) {
+    var gx = x / CELL, gy = y / CELL;
+    if (gx < 0) gx = 0; else if (gx > GX - 1.001) gx = GX - 1.001;
+    if (gy < 0) gy = 0; else if (gy > GY - 1.001) gy = GY - 1.001;
+    var i = gx | 0, j = gy | 0, a = gx - i, b = gy - j, q = j * GX + i;
+    fu = (gu[q] * (1 - a) + gu[q + 1] * a) * (1 - b) + (gu[q + GX] * (1 - a) + gu[q + GX + 1] * a) * b;
+    fv = (gv[q] * (1 - a) + gv[q + 1] * a) * (1 - b) + (gv[q + GX] * (1 - a) + gv[q + GX + 1] * a) * b;
+  }
+
+  var visible = true, last = 0, slow = 0, fc = 0, moved = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible || document.hidden || !tx) return;
+    var folding = roving && bakeDue;
+    if (folding) bake();
+    // While a drawing holds still, every other frame is enough, unless the
+    // pointer is moving through it.
+    fc++;
+    if (phase === 'hold' && now - t0 > 900 && (fc & 1) && now - moved > 600 && (!roving || now - scrolledAt > 200) && !folding) return;
+    var dt = last ? Math.min(2, Math.max(0.4, (now - last) / 16.667)) : 1; last = now;
+    // A slow device sheds particles until it runs smoothly (under ~45fps for a while).
+    slow = slow * 0.97 + (dt > 1.35 ? 1 : 0) * 0.03;
+    if (slow > 0.6 && N > 5000) { N = Math.floor(N * 0.8); slow = 0; }
+    var e = now - t0;
+    if (phase === 'gather' && e > FORM) {
+      phase = 'hold'; t0 = now; e = 0; plate.classList.add('settled');
+      // Read the next drawing's ink now, while this one holds still, so the
+      // handover costs nothing extra.
+      var nx = (idx + 1) % list.length;
+      // The work is done mid-hold, when the drawing is perfectly still, in two
+      // slices: sampling the points, then the clean-line image, so neither the
+      // settle nor the release ever waits on it.
+      var prep = function () {
+        setTimeout(function () { if (!targets[nx] && images[nx]) targets[nx] = sample(images[nx]); }, 1800);
+        setTimeout(function () { var T = targets[nx]; if (T && !T.ink) inkOf(T); }, 2600);
+      };
+      images[nx] ? prep() : load(nx, prep);
+    }
+    else if (phase === 'hold' && e > HOLD && images[(idx + 1) % list.length]) { phase = 'let'; t0 = now; e = 0; plate.classList.remove('settled'); scatter(); }
+    else if (phase === 'let' && e > LET) {
+      idx = (idx + 1) % list.length;
+      begin(now);
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    // One motion throughout: a pull towards the drawing that eases down to
+    // nothing as it lets go and back up as the next gathers, and a slow
+    // current that takes over in between. Velocity is never reset.
+    // ── Ink in water ──
+    // Every particle is a small mass in a fluid. It is carried towards the
+    // fluid's local velocity by Stokes drag (one constant, always), held to
+    // its place in the drawing by a spring that the same drag damps
+    // critically, and jostled by faint Brownian motion. The fluid is
+    // incompressible (the curl of a noise field) and, between drawings, is
+    // stirred in one physical way: a vortex, a gust, a plume or eddies.
+    // Springs let go and take hold one by one, and the stirring rises and
+    // falls smoothly, so it is one equation of motion throughout.
+    var hold = phase === 'gather' ? smooth(e / FORM) : phase === 'hold' ? 1 : 1 - smooth(e / LET);
+    var G = 0.11, KMAX = G * G / 4;                 // drag; the spring it damps critically
+    var ue = phase === 'let' ? e / LET : 0, ug = phase === 'gather' ? e / FORM : 0;
+    // How hard the water is stirred: rises over the first third of the
+    // release, falls over the last third, then a faint residue fading away.
+    // The water never stops dead between drawings: the stirring eases to 40%
+    // by the end of the release and keeps flowing into the gather, fading
+    // over its first half, so drifting turns into gathering in one motion.
+    var stir = phase === 'let' ? smooth(ue / 0.3) * (1 - 0.6 * smooth((ue - 0.6) / 0.4))
+      : phase === 'gather' && scattered ? 0.4 * (1 - smooth(ug / 0.55)) : 0;
+    var still = phase === 'let' ? 0.18 * smooth(ue / 0.15) : phase === 'gather' ? 0.18 * (1 - smooth(ug / 0.6)) : 0;
+    grid(now, 2.4 * (stir * BEH.curl + still), stir);
+    var kind = BEH.kind, S = Math.min(W, H);
+    var brown = (0.025 + 0.06 * stir) * Math.sqrt(dt), base = (tick = (tick + 7919) & 8191);
+    var gdt = 1 - Math.pow(1 - G, dt);              // drag applied over this frame
+    var lg = 0, spx = 0, spy = 0, echo = false;
+    p32.fill(0);
+    for (var i = 0; i < N; i++) {
+      // The spring: full while the drawing holds; letting go and taking hold
+      // one particle at a time, in the order chosen for this transition.
+      var kk = KMAX * (0.75 + ph[i] / 6.283 * 0.5);
+      if (phase === 'let') { var ul = (ue - dl[i]) / 0.5; kk *= 1 - (ul <= 0 ? 0 : ul >= 1 ? 1 : ul * ul * (3 - 2 * ul)); }
+      else if (phase === 'gather') { var ug2 = (ug - (gl ? gl[i] : 0)) / 0.5; kk *= ug2 <= 0 ? 0 : ug2 >= 1 ? 1 : ug2 * ug2 * (3 - 2 * ug2); }
+      // The water's velocity here: its eddies, plus how it is being stirred.
+      at(px[i] + nox[i], py[i] + noy[i]);
+      var ux = fu, uy = fv;
+      // Forces → velocity → position (semi-implicit Euler). Ink is fine enough
+      // to go wherever the water goes (a tracer: no inertia against the flow),
+      // so the stirring mixes it evenly; heavy particles would be flung out of
+      // the eddies and bunch in the calm seams between them. Only its own
+      // motion, relative to the water, carries inertia and drag.
+      var ri2 = (base + i * 31) & 8191;
+      var ax2 = (tx[i] - px[i]) * kk + RT[ri2] * brown;
+      var ay2 = (ty[i] - py[i]) * kk + RT[(ri2 + 4099) & 8191] * brown;
+      vx[i] += -vx[i] * gdt + ax2 * dt;
+      vy[i] += -vy[i] * gdt + ay2 * dt;
+      px[i] += (vx[i] + ux) * dt; py[i] += (vy[i] + uy) * dt;
+      ca[i] += (ta[i] * (0.6 + 0.4 * hold) - ca[i]) * Math.min(1, 0.045 * dt);
+      // The pointer parts the ink; it closes again behind it.
+      var qx = px[i] + fx[i], qy = py[i] + fy[i], ex = qx - mx, ey = qy - my, d2 = ex * ex + ey * ey;
+      if (d2 < 10000) { var f = (10000 - d2) / 10000 * 2.2, d = Math.sqrt(d2) || 1; fx[i] += ex / d * f; fy[i] += ey / d * f; }
+      fx[i] *= 0.9; fy[i] *= 0.9;
+      var al = ca[i];
+      if (al > 0.04) {
+        var bx = px[i] + fx[i], by = py[i] + fy[i];
+        var A = al * (dpr > 1 ? 255 : 225);
+        dot(bx, by, A);
+        if (echo) {
+          var ea = A * 0.5;
+          plot(bx + (e1x[i] * c1 - e1y[i] * s1) * spx, by + (e1x[i] * s1 + e1y[i] * c1) * spy, ea);
+          plot(bx + (e2x[i] * c2 - e2y[i] * s2) * spx, by + (e2x[i] * s2 + e2y[i] * c2) * spy, ea);
+          plot(bx + (e3x[i] * c3 - e3y[i] * s3) * spx, by + (e3x[i] * s3 + e3y[i] * c3) * spy, ea * 0.7);
+        }
+      }
+    }
+    bctx.putImageData(pix, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(buf, 0, 0, W, H);
+    // The clean lines: only once the dots have fully settled, faint enough
+    // that it still reads as dots, and gone soon after they let go.
+    var wash = phase === 'hold' ? smooth(e / 1200) * 0.36 : phase === 'let' ? (1 - smooth(e / 700)) * 0.36 : 0;
+    if (curT && wash > 0.01) {
+      if (!curT.ink) inkOf(curT);
+      ctx.globalAlpha = wash;
+      ctx.drawImage(curT.ink, curT.ix, curT.iy, curT.iw, curT.ih);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // A particle: a 3x3 block on a dense screen, 2x2 on a plain one, so it
+  // reads at a glance; echoes stay single pixels.
+  var DS = 2;
+  function dot(x, y, A) {
+    var ix = (x * dpr) | 0, iy = (y * dpr) | 0;
+    if (ix < 0 || iy < 0 || ix >= BW - DS || iy >= BH - DS) return;
+    var a = A | 0, v = ((a << 24) | RGB) >>> 0;
+    for (var yy = 0; yy < DS; yy++) for (var xx = 0, q = (iy + yy) * BW + ix; xx < DS; xx++, q++) if ((p32[q] >>> 24) < a) p32[q] = v;
+  }
+
+  // One dot, darkest wins where two land on the same pixel.
+  function plot(x, y, A) {
+    var ix = (x * dpr) | 0, iy = (y * dpr) | 0;
+    if (ix < 0 || iy < 0 || ix >= BW || iy >= BH) return;
+    var q = iy * BW + ix, a = A | 0;
+    if ((p32[q] >>> 24) < a) p32[q] = ((a << 24) | RGB) >>> 0;
+  }
+
+  // Still, for those who'd rather not have motion: the drawing, in dots.
+  function still() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(' + INK.join(',') + ',0.6)';
+    for (var i = 0; i < N; i++) if (ta[i] > 0) ctx.fillRect(tx[i], ty[i], 1.25, 1.25);
+  }
+
+  function load(n, done) {
+    var im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.open = !!(credits[n] && credits[n].open);
+    im.onload = function () { images[n] = im; done && done(); };
+    // A drawing that won't load leaves the cycle instead of stalling it.
+    im.onerror = function () { if (list.length < 2) return; list.splice(n, 1); credits.splice(n, 1); images.splice(n, 1); targets.splice(n, 1); if (n <= idx) idx--; load(n % list.length, done); };
+    im.src = list[n];
+  }
+
+  layout(); ink(); size();
+  // Start only once the page has given the drawing a real size: an image
+  // that arrives before the layout would be sampled at zero and stall.
+  load(0, function start() {
+    layout(); size();
+    if (!W || !H || (!roving && !document.querySelector('.first-screen .page-statement'))) { setTimeout(start, 60); return; }
+    targets = [];
+    begin(performance.now());
+    if (curT && !curT.ink) inkOf(curT);   // before the first frame, not at the first settle
+    if (reduce) { still(); return; }
+    requestAnimationFrame(frame);
+  });
+
+  // The drawing is the control: pressing it (or its credit) scatters the ink
+  // into the next one.
+  function next() {
+    var n = (idx + 1) % list.length;
+    var go = function () { idx = n; begin(performance.now()); if (reduce) still(); };
+    plate.classList.remove('settled');
+    images[n] ? go() : load(n, go);
+  }
+  nextBtn.addEventListener('click', next);
+
+  // The index: every drawing in the pool. Choosing one makes it the next to
+  // form, whether or not it was among this visit's draw.
+  var dlg = plate.querySelector('.plate-index');
+  plate.querySelector('.plate-all').addEventListener('click', function () { dlg.showModal(); });
+  dlg.querySelector('.pi-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (ev) {
+    if (ev.target === dlg) { dlg.close(); return; }
+    var b = ev.target.closest('button[data-i]'); if (!b) return;
+    var u = allList[+b.dataset.i], c = allCredits[+b.dataset.i], at = list.indexOf(u);
+    dlg.close();
+    if (at === idx) return;
+    var im = null, tg = null;
+    if (at >= 0) { im = images[at]; tg = targets[at]; list.splice(at, 1); credits.splice(at, 1); images.splice(at, 1); targets.splice(at, 1); if (at < idx) idx--; }
+    list.splice(idx + 1, 0, u); credits.splice(idx + 1, 0, c); images.splice(idx + 1, 0, im || undefined); targets.splice(idx + 1, 0, tg || undefined);
+    next();
+  });
+  art.addEventListener('click', next);
+
+  var rt = 0;
+  addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (canvas.offsetWidth === W && canvas.offsetHeight === H) return;  // a phone's bar sliding away
+      layout(); size(); if (images[idx]) { aim(); if (reduce) still(); }
+    }, 250);
+  });
+  new MutationObserver(function () { ink(); targets.forEach(function (T) { if (T) T.ink = null; }); if (reduce && tx) still(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  addEventListener('pointermove', function (e) {
+    var r = canvas.getBoundingClientRect();
+    mx = e.clientX - r.left; my = e.clientY - r.top; moved = performance.now();
+  }, { passive: true });
+  addEventListener('pointerleave', function () { mx = my = -1e4; });
+
+  // The page can say which place to form in: plate:slot with the element.
+  plate.addEventListener('plate:slot', function (e) { if (e.detail && tx) switchTo(e.detail); });
+
+
+  var ticking = false;
+  addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      if (roving) { follow(); return; }
+      var s = Math.min(1, scrollY / (innerHeight * 0.8));
+      plate.style.setProperty('--scroll', s.toFixed(3));
+      visible = s < 1;
+    });
+  }, { passive: true });
+});
+</script>

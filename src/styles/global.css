@@ -1,0 +1,2873 @@
+/* ════════════════════════════════════════════════════════════════════
+   A visual field.
+
+   "I think in pictures." The site is built around that sentence. It is
+   set out like the instruments of seeing that I work with: a viewfinder
+   around the window, a calibration grid under the page, measurements and
+   figure numbers in a monospaced hand, and one signal colour used the
+   way a registration mark is, sparingly, where the eye should land.
+
+   Two voices and only two. The serif is the person: the writing, the
+   titles, anything said in the first person. The mono is the instrument:
+   labels, dates, counts, navigation, anything that measures.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Matte photographic paper with a touch of beige, graphite ink. */
+  --color-bg: #f4eee3;
+  --color-surface: #f8f3ea;
+  --color-raised: #fcf9f3;
+  /* What the grained paper averages out to on screen. The browser's own
+     bar (theme-color) and the overscroll area use this, so the top of a
+     phone screen runs into the page without a seam. Re-measure it if the
+     paper or the grain changes. */
+  --color-chrome: #f4eee3;
+  --color-text: #151412;
+  --color-text-secondary: #46433e;
+  --color-text-muted: #85817a;
+  /* The signal: a registration orange, the colour a calibration target
+     or a laser line is drawn in. */
+  --color-accent: #e5461c;
+  --color-accent-hover: #c13811;
+  --color-accent-soft: rgba(229, 70, 28, 0.10);
+  --color-border: #ddd3c1;
+  --color-border-light: #e8dfcf;
+  --color-tag-bg: #e9e0cf;
+  --color-tag-text: #5f574a;
+  --color-code-bg: #ebe2d2;
+  --grid-dot: rgba(60, 45, 25, 0.12);
+  /* Fine photographic grain, tinted warm: texture you feel, no pattern
+     for the eye to follow. */
+  --grain: none;
+  --shadow-soft: 0 1px 1px rgba(20, 18, 14, 0.04), 0 10px 28px -14px rgba(20, 18, 14, 0.18);
+  --shadow-lift: 0 1px 2px rgba(20, 18, 14, 0.06), 0 24px 48px -20px rgba(20, 18, 14, 0.30);
+  --radius: 4px;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  /* Kept for anything that still paints a patch of page over the page. */
+  --paper-grain: none;
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+  /* A plain sans for the small readable text inside figures and callouts;
+     labels and measurements stay in the mono. */
+  --font-sans: var(--font-mono);
+  --fs-body: 1.16rem;
+
+  --max-width: 1080px;
+  --measure: 640px;
+  --column: calc(820px - 2 * 2rem);
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+
+  /* The frame. One left edge and one right edge for the whole site: the
+     logo, every page's opening title, the lists and the footer all start
+     on the same vertical line (the axis), at every width. It is the
+     wider of the page's side margin and the space left over once the
+     frame reaches its widest. --sbw is the scrollbar's width, measured by
+     the layout, so the axis is exact where scrollbars take room. */
+  --frame-max: 1760px;
+  --frame-pad: clamp(1.25rem, 5vw, 5rem);
+  --axis: max(var(--frame-pad), calc((var(--vw) - var(--frame-max)) / 2));
+  /* The window's width less its scrollbar: what full-bleed pieces span, so
+     they stay centred where scrollbars take room. */
+  --vw: calc(100vw - var(--sbw, 0px));
+  --space-xs: 0.3rem;
+  --space-sm: 0.6rem;
+  --space-md: 1.2rem;
+  --space-lg: 2rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 3.5rem;
+  --space-3xl: 4.5rem;
+
+  /* ═══ THE DESIGN STANDARD ═══════════════════════════════════════
+     Every value on the site comes from this list. See DESIGN.md for the
+     rules on when to use which. Nothing in a component may use a raw
+     size, spacing, radius, layer, speed or breakpoint of its own. */
+
+  /* Type scale. Reading and interface sizes are fixed; headings and
+     display sizes are fluid, each between a floor and a ceiling. */
+  --fs-micro: 0.68rem;      /* mono captions, axis ticks, counters (never below 10.5px) */
+  --fs-label: 0.75rem;      /* mono labels, eyebrows, nav, tags */
+  --fs-small: 0.82rem;      /* secondary text, notes, figure captions */
+  --fs-ui: 1rem;            /* buttons, inputs, list text */
+  /* --fs-body: 1.16rem;       reading text (defined above) */
+  --fs-body-wide: 1.22rem;  /* reading text on large screens (1600px+) */
+  --fs-lead: 1.3rem;        /* ledes, standfirsts, pull quotes */
+  --fs-h3: clamp(1.3rem, 2.2vw, 1.7rem);
+  --fs-h2: clamp(1.5rem, 3vw, 2.1rem);
+  --fs-h1: clamp(2.2rem, 5vw, 3.6rem);
+  --fs-display: clamp(3.4rem, 4.9vw, 6.4rem);
+  --fs-display-xl: clamp(3.6rem, 10vw, 12rem);  /* page masts: one size on Home, Blogs, Thoughts, Contact */
+  --fs-index: clamp(2.2rem, 5.6vw, 8.5rem);  /* the Blogs index: one huge title to a row */
+  --fs-plate-no: clamp(6rem, 11vw, 11rem);  /* Thoughts: the hollow essay numbers */
+  --fs-act: clamp(1.1rem, min(5.4vw, 3.3svh), 1.75rem);  /* About on a phone: one sentence, sized to the screen */
+  --fs-statement: clamp(1.9rem, 1.6vw + 1.3rem, 3.2rem); /* index page headings, said as a sentence */
+
+  /* Weights. Newsreader runs 200–700; Plex Mono has 400 and 500. */
+  --fw-display: 200;        /* only the largest display titles */
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+
+  /* Leading. */
+  --lh-mast: 0.86;          /* the page masts: lines locked together */
+  --lh-display: 0.92;       /* display titles */
+  --lh-none: 1;             /* single-line labels, icons, numerals */
+  --lh-tight: 1.1;          /* headings */
+  --lh-snug: 1.3;           /* sub-heads, captions, list titles */
+  --lh-ui: 1.5;             /* interface text, notes */
+  --lh-body: 1.7;           /* reading text */
+
+  /* Tracking. */
+  --track-mast: -0.045em;   /* the page masts */
+  --track-tight: -0.03em;   /* display and large headings */
+  --track-snug: -0.015em;   /* headings */
+  --track-normal: 0;        /* everything set in the serif */
+  --track-label: 0.08em;    /* mono in mixed case */
+  --track-caps: 0.14em;     /* mono in capitals */
+
+  /* Spacing, on a 4px grid (2px steps below 8px). The named sizes above
+     (--space-xs … --space-3xl) are the page-level rhythm; these are the
+     steps inside components. */
+  --space-0-5: 0.125rem;    /*  2px */
+  --space-1: 0.25rem;       /*  4px */
+  --space-1-5: 0.375rem;    /*  6px */
+  --space-2: 0.5rem;        /*  8px */
+  --space-3: 0.75rem;       /* 12px */
+  --space-4: 1rem;          /* 16px */
+  --space-5: 1.25rem;       /* 20px */
+  --space-6: 1.5rem;        /* 24px */
+  --space-8: 2rem;          /* 32px */
+  --space-10: 2.5rem;       /* 40px */
+  --space-14: 3.5rem;       /* 56px */
+  --space-18: 4.5rem;       /* 72px */
+
+  /* Corners. Circles use 50%. */
+  --radius-sm: 2px;         /* tags, code, small chips */
+  /* --radius: 4px;            cards, inputs, figures (defined above) */
+  --radius-lg: 8px;         /* panels, callouts */
+  --radius-xl: 14px;        /* sheets, popovers */
+  --radius-pill: 999px;     /* pills and capsule buttons */
+
+  /* Layers. Inside a component, use 0–3 for local order only. */
+  --z-header: 100;          /* the site's sticky bar */
+  --z-float: 150;           /* fixed controls: the contents chip */
+  --z-veil: 155;            /* the dimmer behind an open sheet */
+  --z-sheet: 156;           /* an open sheet */
+  --z-sheet-chip: 157;      /* the control that opened it */
+  --z-overlay: 200;         /* skip link, toasts */
+  --z-intro: 300;           /* the home intro, above everything */
+
+  /* Motion. Interface feedback only; the signature animations keep
+     their own choreography. */
+  --dur-fast: 0.15s;        /* colour, opacity on hover */
+  --dur-base: 0.25s;        /* small movements, reveals */
+  --dur-slow: 0.4s;         /* panels, larger movements */
+
+  /* Elevation. */
+  --shadow-float: 0 6px 24px rgba(20, 18, 14, 0.08);    /* chips */
+  --shadow-sheet: 0 18px 50px rgba(20, 18, 14, 0.14);   /* sheets */
+  --ring-accent: 0 0 0 1px var(--color-accent);          /* focus, selected */
+
+  /* Breakpoints (CSS cannot read variables in @media, so they are fixed
+     numbers, and only these five may appear):
+       480px  small phone      760px  phone / tablet
+       600px  large phone      1100px tablet / desktop
+                               1240px wide (margin contents)
+                               1600px large screen (reading type, side sketches) */
+}
+
+html.dark {
+  /* True black for OLED screens: the page's pixels are switched off, and
+     only the type and the signal colour give off light. */
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-raised: #101010;
+  --color-chrome: #000000;
+  --color-text: #ecebe6;
+  --color-text-secondary: #bdbab2;
+  --color-text-muted: #7f7c75;
+  --color-accent: #ff6838;
+  --color-accent-hover: #ff8a63;
+  --color-accent-soft: rgba(255, 104, 56, 0.13);
+  --color-border: #242424;
+  --color-border-light: #161616;
+  --color-tag-bg: #121212;
+  --color-tag-text: #a29e95;
+  --color-code-bg: #0b0b0b;
+  --grid-dot: rgba(236, 235, 230, 0.09);
+  --grain: none;
+  --shadow-soft: 0 1px 1px rgba(0, 0, 0, 0.5), 0 10px 28px -14px rgba(0, 0, 0, 0.9);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.6), 0 24px 48px -20px rgba(0, 0, 0, 1), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+html {
+  scroll-padding-top: 5rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background: var(--color-chrome);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+/* Moving between pages is instant: no transition between them. Only the
+   theme toggle runs a view transition of its own. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The theme toggle runs its own reveal (a circle opening from the
+     button), so the cut above is switched off for it. */
+  html.theme-swap::view-transition-old(root),
+  html.theme-swap::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html.theme-swap::view-transition-old(root) { z-index: 1; }
+  html.theme-swap::view-transition-new(root) { z-index: 2; }
+}
+
+/* While the theme swaps, nothing runs its own colour transition, so the
+   new theme is already settled wherever the circle reaches. */
+html.theme-swap *,
+html.theme-swap *::before,
+html.theme-swap *::after {
+  transition: none !important;
+}
+
+body {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  /* Grain, not a grid: the page reads as printed paper, and nothing in
+     the background competes with the type. */
+  background-image: var(--grain);
+  background-size: 200px 200px;
+  line-height: var(--lh-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* ── The viewfinder ───────────────────────────────────────
+   Corner brackets around the window, and a readout of where the pointer
+   is in normalised image coordinates. Decoration that is also a joke
+   about my job; it never takes a click. */
+.viewfinder {
+  position: fixed;
+  inset: 10px;
+  z-index: var(--z-float);
+  pointer-events: none;
+}
+
+.vf-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid var(--color-text);
+  opacity: 0.35;
+}
+
+.vf-corner.tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.vf-corner.tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.vf-corner.bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.vf-corner.br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+.vf-readout {
+  position: absolute;
+  left: 24px;
+  bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  opacity: 0.8;
+}
+
+.vf-readout b {
+  font-weight: var(--fw-regular);
+  color: var(--color-accent);
+}
+
+.vf-depth {
+  left: auto;
+  right: 24px;
+}
+
+@media (max-width: 760px), (hover: none) {
+  .vf-readout { display: none; }
+}
+
+/* On a phone the frame would sit on top of the content; the screen's own
+   edge is frame enough. */
+@media (max-width: 760px) {
+  .viewfinder { display: none; }
+}
+
+/* ── Reading progress ───────────────────────────────────── */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--read, 0));
+  background: var(--color-accent);
+}
+
+/* ── Margin contents ─────────────────────────────────────
+   The sections of the piece, listed in the outer margin, with the one
+   you are reading marked. Only appears when the gutter can hold it. It
+   keeps to the band between the back key above and the readout below, never
+   over either: a short list sits in the middle of it, a long one scrolls. */
+.margin-toc {
+  position: fixed;
+  top: calc(var(--head-h, 4.5rem) + 84px);
+  bottom: 64px;
+  left: 0;
+  width: calc((var(--vw) - 760px) / 2);
+  padding: 0 var(--space-10) 0 var(--space-8);
+  overflow-y: auto;
+  flex-direction: column;
+  justify-content: safe center;
+  display: none;
+  z-index: 0;
+  scrollbar-width: none;
+}
+
+.margin-toc::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1240px) {
+  .margin-toc.ready {
+    display: flex;
+  }
+}
+
+.toc-title {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-sm);
+  padding-left: var(--space-4);
+}
+
+.margin-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--color-border);
+}
+
+.margin-toc li {
+  position: relative;
+  margin: 0;
+}
+
+.margin-toc li::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+}
+
+.margin-toc li.active::before {
+  opacity: 1;
+}
+
+.margin-toc a {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1-5) 0 var(--space-1-5) var(--space-4);
+  text-decoration: none;
+  color: var(--color-text-muted);
+  transition: color var(--dur-fast) ease;
+}
+
+.margin-toc a:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.margin-toc li.active a {
+  color: var(--color-text);
+}
+
+.toc-num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-body);
+  color: var(--color-accent);
+}
+
+.toc-text {
+  font-family: var(--font-serif);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-snug);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Typography ──────────────────────────────────────── */
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-snug);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+/* Titles are set light and large: the display cut of the serif, where
+   the strokes go hairline thin. */
+h1 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-light);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
+  margin-bottom: var(--space-md);
+}
+
+h2 {
+  font-size: var(--fs-h3);
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-md);
+  position: relative;
+}
+
+h3 {
+  font-size: var(--fs-lead);
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-sm);
+}
+
+p {
+  margin-bottom: var(--space-md);
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) ease;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+code, pre {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+code {
+  background: var(--color-code-bg);
+  padding: 0.12em 0.38em;
+  border-radius: var(--radius);
+}
+
+pre {
+  background: var(--color-code-bg);
+  padding: var(--space-lg);
+  border-radius: var(--radius);
+  line-height: var(--lh-ui);
+  overflow-x: auto;
+  margin: var(--space-lg) 0;
+  border: 1px solid var(--color-border);
+}
+
+pre code {
+  background: none;
+  padding: 0;
+}
+
+/* Quotations and notes carry their marks in the signal colour. No rule,
+   no box, no fill. */
+blockquote {
+  margin: var(--space-lg) 0;
+  padding: 0;
+  font-style: italic;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0 !important;
+}
+
+hr {
+  border: none;
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-2xl) 0;
+}
+
+ul, ol {
+  padding-left: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+
+li {
+  margin-bottom: var(--space-xs);
+}
+
+/* ── Shared instrument labels ────────────────────────────
+   The small monospaced captions used everywhere a thing is measured or
+   named rather than said: "FIG. 3", "19 ESSAYS", "APR 2026". */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.label .sig {
+  color: var(--color-accent);
+}
+
+/* ── Dyslexia-friendly reading text ─────────────────────
+   A reader's choice in the header. Only plain reading text changes:
+   the rule has no specificity, so anything with a font of its own
+   (titles, headings, labels, navigation, the About sentences) keeps it.
+   The font loads only when someone turns it on. */
+@font-face {
+  font-family: 'OpenDyslexic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.0/files/opendyslexic-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'OpenDyslexic';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.0/files/opendyslexic-latin-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'OpenDyslexic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.0/files/opendyslexic-latin-700-normal.woff2') format('woff2');
+}
+/* Inside an article's body (a post, an essay, a notebook day) the serif
+   and the display face both become OpenDyslexic, so the reading text and
+   its headings, sub-headings and callouts all follow, however their own
+   rules style them. The page's title, the navigation, the mono labels and
+   everything outside the article keep their faces. */
+html.dyslexic :is(.blog-post-content, .experiment-page) {
+  --font-serif: 'OpenDyslexic', 'Newsreader', Georgia, serif;
+  --font-display: 'OpenDyslexic', 'Newsreader', Georgia, serif;
+}
+:where(html.dyslexic) :where(.blog-post-content, .experiment-page) :where(p, li, dd, td, blockquote) {
+  font-family: 'OpenDyslexic', var(--font-serif);
+  font-size: 0.9em;
+  line-height: var(--lh-body);
+  word-spacing: 0.08em;
+}
+/* The day's own title keeps the display face. */
+html.dyslexic .experiment-page h1 { --font-display: 'Newsreader', Georgia, serif; --font-serif: 'Newsreader', Georgia, serif; }
+:where(html.dyslexic) :where(.blog-post-content, .experiment-page) :where(h2, h3, h4) {
+  font-family: 'OpenDyslexic', var(--font-serif);
+  letter-spacing: var(--track-normal);
+}
+.theme-toggle { flex-shrink: 0; }
+.read-toggle { margin-right: var(--space-1); }
+/* The reading toggle is quieter than night mode: no ring, a small muted
+   mark; when on, the same small dot that marks the current page. */
+.theme-toggle.read-toggle {
+  position: relative;
+  border-color: transparent;
+  color: var(--color-text-muted);
+}
+.theme-toggle.read-toggle svg { width: 13px; height: 13px; }
+.theme-toggle.read-toggle:hover { border-color: transparent; color: var(--color-text); }
+.theme-toggle.read-toggle[aria-pressed='true'] { color: var(--color-text); }
+.read-toggle[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-0-5);
+  width: 4px;
+  height: 4px;
+  margin-left: calc(-1 * var(--space-0-5));
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* ── Site header ─────────────────────────────────────── */
+body > header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  transition: background-color var(--dur-base) ease, box-shadow var(--dur-base) ease;
+}
+
+/* Once the page has moved, the header turns to frosted glass: mostly
+   clear, the page passing under it as a soft, slightly richer blur, and a
+   hairline beneath. */
+body > header.scrolled {
+  background-color: color-mix(in srgb, var(--color-bg) 62%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: 0 0.5px 0 color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+
+.site-head {
+  margin: 0 auto;
+  padding: var(--space-5) var(--axis);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* The mark is a calibration target: circle, square, crosshair. It turns
+   a quarter when you reach for it, the way a lens ring does. */
+.brand-mark {
+  width: 24px;
+  height: 41px;
+  color: var(--color-accent);
+  overflow: visible;
+}
+
+/* The pot is filled with the page colour, so the curl of ink reads as
+   rising out of it rather than through it. */
+.brand-mark .pot {
+  fill: var(--color-bg);
+}
+
+/* Every so often the ink rises out of the pot, hangs in the air for a
+   while, then drifts off the top like smoke, and rises again. */
+.brand-mark .ink {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark .ink {
+    animation: ink-cycle 9s var(--ease-out) 0.2s infinite;
+  }
+
+  .brand-mark .pot {
+    transform-origin: 50% 94%;
+    animation: pot-breathe 9s ease-in-out 0.2s infinite;
+  }
+}
+
+@keyframes ink-cycle {
+  0%     { stroke-dashoffset: 120; opacity: 1; }
+  14%    { stroke-dashoffset: 0; }
+  80%    { stroke-dashoffset: 0; opacity: 1; }
+  92%    { stroke-dashoffset: -120; opacity: 0.2; }
+  92.01% { stroke-dashoffset: 120; opacity: 1; }
+  100%   { stroke-dashoffset: 120; }
+}
+
+/* A small lift of the pot as the ink leaves it. */
+@keyframes pot-breathe {
+  0%, 100% { transform: none; }
+  3%       { transform: scale(1.04, 0.96); }
+  7%       { transform: none; }
+}
+
+
+
+.brand-name {
+  font-family: 'Great Vibes', var(--font-serif);
+  font-style: normal;
+  font-weight: var(--fw-regular);
+  font-synthesis: none;
+  font-size: var(--fs-h2);
+  letter-spacing: var(--track-normal);
+  line-height: var(--lh-none);
+  white-space: nowrap;
+  /* A script sits low on its baseline; nudge it up to centre on the mark. */
+  position: relative;
+  top: -0.06em;
+}
+
+.brand-name em {
+  font-style: normal;
+  color: var(--color-accent);
+}
+
+.brand-role {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-border);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+
+.nav-link {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: var(--space-2) var(--space-3);
+  white-space: nowrap;
+  transition: color var(--dur-base) ease;
+}
+
+.nav-link:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* The page you are on is marked with a crosshair, not a box. */
+.nav-link.active {
+  color: var(--color-text);
+}
+
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.1rem;
+  width: 5px;
+  height: 5px;
+  margin-left: calc(-1 * var(--space-0-5));
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.nav-separator {
+  width: 1px;
+  height: 0.9rem;
+  background: var(--color-border);
+  margin: 0 var(--space-1-5);
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  transition: color var(--dur-base) ease, border-color var(--dur-base) ease;
+  line-height: var(--lh-none);
+}
+
+.theme-toggle:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.theme-toggle .icon-sun,
+.theme-toggle .icon-moon {
+  width: 14px;
+  height: 14px;
+}
+
+.theme-toggle .icon-sun { display: none; }
+html.dark .theme-toggle .icon-sun { display: block; }
+html.dark .theme-toggle .icon-moon { display: none; }
+
+@media (max-width: 760px) {
+  .brand-role { display: none; }
+}
+
+@media (max-width: 600px) {
+  /* Two slim rows: the mark and its name centred, and beneath them the
+     links as a small instrument-style row, also centred. */
+  .site-head {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: var(--space-1);
+    padding: var(--space-2) var(--axis) var(--space-1);
+  }
+
+  .brand {
+    width: 100%;
+    justify-content: center;
+    gap: var(--space-1-5);
+  }
+
+  .brand-name {
+    font-size: var(--fs-lead);
+  }
+
+  .brand-mark {
+    width: 14px;
+    height: 25px;
+  }
+
+  .site-head > nav {
+    width: 100%;
+  }
+
+  .nav-links {
+    justify-content: center;
+    gap: var(--space-1);
+  }
+
+  /* Each link is a full thumb-sized target, about 44px tall, even though
+     the letters stay small. */
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+
+  .nav-link.active::before {
+    bottom: 0.45rem;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+  }
+
+  .nav-separator {
+    display: block;
+    height: 0.75rem;
+    margin: 0 var(--space-1);
+  }
+
+  /* The toggle draws as a small ring but takes a full-size tap. */
+  .theme-toggle {
+    position: relative;
+    width: 28px;
+    height: 28px;
+  }
+
+  .theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
+  .theme-toggle .icon-sun,
+  .theme-toggle .icon-moon {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* Small phones: four capitals words, the rule and the toggle must fit in
+   320px less the gutters, so the row tightens rather than spilling. */
+@media (max-width: 480px) {
+  .nav-links { gap: 0; }
+  .nav-link {
+    padding: 0 var(--space-1);
+    letter-spacing: var(--track-normal);
+  }
+  .nav-separator { margin: 0 var(--space-1); }
+}
+
+/* ── Main ────────────────────────────────────────────── */
+main {
+  --main-pt: var(--space-lg);
+  margin: 0 auto;
+  padding: var(--main-pt) var(--axis) var(--space-3xl);
+  width: 100%;
+  flex: 1;
+}
+
+/* Pages that set their own width (everything but the home page) read in
+   a narrower frame centred in the wide one. */
+main > :not(.wide) {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── Page heads ──────────────────────────────────────────
+   Every index page opens the same way: a running head in the instrument
+   voice, then the title large and light, then a line of what it is. */
+.folio-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.folio-mark {
+  font-family: var(--font-mono) !important;
+  font-variant: normal !important;
+  font-style: normal !important;
+  font-size: var(--fs-label) !important;
+  letter-spacing: var(--track-caps) !important;
+  text-transform: uppercase !important;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.folio-mark:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-2);
+  vertical-align: 0.05em;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.folio-line {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.page-header {
+  margin-bottom: var(--space-lg);
+}
+
+.page-header h1 {
+  margin-bottom: var(--space-sm);
+}
+
+.page-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+  line-height: var(--lh-ui);
+  max-width: 600px;
+}
+
+/* ── Cards ───────────────────────────────────────────── */
+.projects-list,
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.project-card,
+.post-card {
+  display: flex;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--dur-base) ease, box-shadow var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+
+.post-card {
+  display: block;
+}
+
+.project-card:hover,
+.post-card:hover {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.project-image {
+  flex-shrink: 0;
+  width: 160px;
+  height: 100px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-code-bg);
+}
+
+.project-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-info h3,
+.post-card h3 {
+  font-size: var(--fs-body);
+  margin: 0 0 var(--space-xs) 0;
+  color: var(--color-text);
+}
+
+.project-info p,
+.post-card p {
+  font-size: var(--fs-ui);
+  color: var(--color-text-secondary);
+  margin: 0;
+  line-height: var(--lh-ui);
+}
+
+.post-card-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 600px) {
+  .project-card { flex-direction: column; }
+  .project-image { width: 100%; height: 140px; }
+}
+
+.post-tags {
+  display: flex;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  background: none;
+  color: var(--color-tag-text);
+  padding: 0.15em 0.55em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Articles ─────────────────────────────────────────────
+   An article is a frame with a caption strip: the measurements across
+   the top, the title very large, then the text in a single measure. */
+main > .blog-post {
+  position: relative;
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+.blog-post-header {
+  margin-bottom: var(--space-lg);
+}
+
+.blog-post-header h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-none);
+  letter-spacing: var(--track-tight);
+  margin: 0 0 var(--space-lg);
+}
+
+/* Measured off like the caption under a figure: a tick, the date, and
+   whatever else the page knows about itself. */
+.blog-post-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-lg);
+}
+
+.blog-post-meta::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: var(--color-accent);
+}
+
+.blog-post-description {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-size: var(--fs-lead);
+  color: var(--color-text-secondary);
+  line-height: var(--lh-ui);
+  margin-bottom: var(--space-md);
+}
+
+.blog-post-header .post-tags {
+  gap: var(--space-1-5);
+  margin-top: var(--space-md);
+}
+
+.blog-post-content {
+  line-height: var(--lh-body);
+}
+
+
+.blog-post-content h2 {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-snug);
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-sm);
+}
+
+.blog-post-content h3 {
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-medium);
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-sm);
+}
+
+.blog-post .blog-post-content pre,
+.blog-post .blog-post-content table,
+.blog-post .blog-post-content .mini-diagram {
+  max-width: 100%;
+}
+
+/* Figures may run wider than the measure, centred on it. */
+@media (min-width: 1101px) {
+  .blog-post .blog-post-content pre,
+  .blog-post .blog-post-content table,
+  .blog-post .blog-post-content .mini-diagram {
+    width: min(760px, 92vw);
+    max-width: min(760px, 92vw);
+    margin-left: calc((100% - min(760px, 92vw)) / 2);
+    margin-right: calc((100% - min(760px, 92vw)) / 2);
+  }
+}
+
+.blog-post-content p {
+  font-size: var(--fs-body);
+  margin-bottom: var(--space-5);
+}
+
+.blog-post-content ul,
+.blog-post-content ol {
+  margin-bottom: var(--space-md);
+}
+
+.blog-post-content li {
+  margin-bottom: var(--space-xs);
+  line-height: var(--lh-body);
+  font-size: var(--fs-body);
+}
+
+.blog-post-content li::marker {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.blog-post-content a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--dur-fast) ease;
+}
+
+.blog-post-content a:hover {
+  color: var(--color-accent);
+}
+
+/* Quotations and notes share one mark, above and below, never beside:
+   three signal dots open them at the top, fading as they go, and the same
+   three close them at the foot, turned the other way. No rule, no box,
+   no fill. A note also names itself beside its opening dots. */
+.blog-post-content blockquote,
+.blog-post-content aside {
+  position: relative;
+  margin: var(--space-xl) 0;
+  padding: var(--space-6) 0;
+}
+
+.blog-post-content blockquote::before,
+.blog-post-content blockquote::after,
+.blog-post-content aside::before,
+.blog-post-content aside::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.blog-post-content blockquote::before,
+.blog-post-content aside::before {
+  top: 0;
+  left: 0;
+  box-shadow:
+    11px 0 0 color-mix(in srgb, var(--color-accent) 50%, transparent),
+    22px 0 0 color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+.blog-post-content blockquote::after,
+.blog-post-content aside::after {
+  right: 0;
+  bottom: 0;
+  box-shadow:
+    -11px 0 0 color-mix(in srgb, var(--color-accent) 50%, transparent),
+    -22px 0 0 color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+.blog-post-content blockquote p,
+.blog-post-content aside p:not(.aside-label) {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--fw-regular);
+  font-size: calc(var(--fs-body) * 1.2);
+  line-height: var(--lh-ui);
+  letter-spacing: var(--track-snug);
+  color: var(--color-text);
+}
+
+@media (max-width: 760px) {
+  .blog-post-content blockquote p,
+  .blog-post-content aside p:not(.aside-label) {
+    font-size: calc(var(--fs-body) * 1.06);
+    line-height: var(--lh-ui);
+  }
+}
+
+/* A note's words are set as a quotation's are. */
+.blog-post-content aside > :last-child {
+  margin-bottom: 0;
+}
+
+/* Its name sits on the opening dots' line, just past the third. */
+.blog-post-content aside:has(> .aside-label) {
+  padding-top: 0;
+}
+
+.blog-post-content aside > .aside-label {
+  display: block;
+  margin: calc(-1 * var(--space-0-5)) 0 var(--space-4) var(--space-10);
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: var(--fs-micro);
+  line-height: var(--lh-none);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Who said the quotation above it, and the captions of pictures. */
+.blog-post-content p.attribution {
+  margin: calc(var(--space-xl) * -0.5) 0 var(--space-xl);
+  padding-left: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.blog-post-content p.attribution::before {
+  content: '\25CF\00a0\00a0';
+  color: var(--color-accent);
+}
+
+.blog-post-content p.caption {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin: var(--space-lg) 0;
+}
+
+/* The closing list of books and films some pieces end on. */
+.blog-post-content .recs {
+  list-style: none;
+  padding-left: 0;
+}
+
+.blog-post-content .recs li {
+  font-style: italic;
+  padding-left: var(--space-6);
+  position: relative;
+}
+
+.blog-post-content .recs li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.85em;
+  width: 0.8rem;
+  height: 1px;
+  background: var(--color-accent);
+}
+
+.blog-post-content .katex {
+  font-size: 1em;
+}
+
+.blog-post-content .katex-display {
+  margin: var(--space-lg) 0;
+  overflow-x: auto;
+  padding: var(--space-sm) 0;
+}
+
+.blog-post-content .katex-display .katex {
+  font-size: 1.1em;
+}
+
+.blog-post-content strong {
+  font-weight: var(--fw-bold);
+}
+
+/* Photographs are printed edge to edge on the page with a hairline and a
+   lifted shadow, and allowed wider than the text, like a plate. */
+.blog-post-content img {
+  max-width: 100%;
+  max-height: 560px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  margin: var(--space-2xl) auto;
+  display: block;
+}
+
+.blog-post-footer {
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.back-link {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: none;
+  color: var(--color-accent-hover);
+}
+
+@media (max-width: 600px) {
+  .blog-post-description {
+    font-size: var(--fs-body);
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────── */
+body > footer {
+  margin-top: auto;
+  border-top: 1px solid var(--color-border);
+  /* The signature is cut by the bottom of the page. */
+  overflow: hidden;
+}
+
+/* The signature: the name at the width of the whole frame, in the mast's
+   hairline, its feet cut off by the page's last edge. The one place a
+   word on the site is larger than the masts: the page ends on it. */
+.foot-sign {
+  --sign-fs: calc((100vw - var(--sbw, 0px) - 2 * var(--axis)) / 4.86);
+  margin: var(--space-xl) 0 calc(-0.2 * var(--sign-fs));
+  padding-inline: var(--axis);
+  font-family: var(--font-display);
+  font-size: var(--sign-fs);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-mast);
+  letter-spacing: var(--track-mast);
+  white-space: nowrap;
+  color: var(--color-text);
+  user-select: none;
+  pointer-events: none;
+}
+
+.foot-sign em {
+  font-style: italic;
+  font-weight: var(--fw-light);
+  letter-spacing: var(--track-tight);
+  color: var(--color-accent);
+}
+
+.foot {
+  margin: 0 auto;
+  padding: var(--space-3xl) var(--axis) var(--space-xl);
+}
+
+.foot-line {
+  font-family: var(--font-display);
+  font-weight: var(--fw-light);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
+  color: var(--color-text);
+  margin: 0 0 var(--space-2xl);
+  max-width: 16ch;
+}
+
+.foot-line em {
+  color: var(--color-accent);
+}
+
+.foot-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.foot-col p {
+  margin: 0 0 var(--space-3);
+}
+
+.foot-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.foot-col li {
+  margin: 0 0 var(--space-1);
+}
+
+.foot-col a {
+  font-family: var(--font-serif);
+  font-size: var(--fs-ui);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.foot-col a:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.foot-col .colophon {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--color-text-muted);
+}
+
+.foot-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-2xl);
+}
+
+@media (max-width: 600px) {
+  .foot-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+  .foot-col:last-child {
+    grid-column: 1 / -1;
+  }
+  .foot-meta {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 600px) {
+  body {
+    font-size: var(--fs-ui);
+  }
+
+  main {
+    --main-pt: var(--space-md);
+    padding: var(--main-pt) var(--axis) var(--space-2xl);
+  }
+}
+
+/* ── Notebook Experiment Shared ─────────────────────── */
+.experiment-intro {
+  margin-bottom: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.experiment-intro h3 {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+    text-transform: uppercase;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--track-caps);
+  color: var(--color-accent);
+  margin: 0 0 var(--space-2);
+}
+
+.experiment-intro p {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-3);
+  max-width: 66ch;
+}
+
+.experiment-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.experiment-intro a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-accent-soft);
+}
+
+.experiment-intro a:hover {
+  border-bottom-color: var(--color-accent);
+}
+
+/* Notes set off behind a hairline, not in a tinted box. */
+.intro-origin,
+.intro-setup {
+  padding: 0 0 0 var(--space-lg);
+  border-left: 1px solid var(--color-accent);
+  background: none;
+  border-radius: 0;
+}
+
+.intro-rules {
+  padding: var(--space-md) 0 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+.rules-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+.rules-list li {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-body);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-1);
+  padding-left: var(--space-4);
+}
+
+.rules-list li::before {
+  content: '·';
+  position: absolute;
+  left: 0.2rem;
+  color: var(--color-accent);
+}
+
+.rules-list li:last-child {
+  margin-bottom: 0;
+}
+
+.setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.setup-step {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+/* A numeral in the margin, not a filled dot. */
+.setup-number {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-accent);
+  background: none;
+  min-width: 1.2rem;
+  height: auto;
+  border-radius: 0;
+  display: block;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.setup-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.setup-content strong {
+  font-family: var(--font-serif);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+}
+
+.setup-content span {
+  font-family: var(--font-serif);
+  font-size: var(--fs-ui);
+  color: var(--color-text-secondary);
+  line-height: var(--lh-ui);
+}
+
+/* ── Day entries, as ledger rows ─────────────────────── */
+.day-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-card {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: var(--space-md);
+  align-items: baseline;
+  border: none;
+  border-top: 1px solid var(--color-border-light);
+  border-radius: 0;
+  padding: var(--space-md) 0;
+  background: none;
+  text-decoration: none;
+  color: inherit;
+  transition: none;
+  cursor: pointer;
+}
+
+.day-card:first-child {
+  border-top: none;
+}
+
+.day-card:hover {
+  border-color: var(--color-border-light);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.day-card-header {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-bottom: 0;
+}
+
+.day-card-number {
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-regular);
+  color: var(--color-text-muted);
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  opacity: 0.7;
+  transition: color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+
+.day-card:hover .day-card-number {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+.day-card-date {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-label);
+  color: var(--color-text-muted);
+}
+
+.day-card-title {
+  grid-column: 2;
+  font-family: var(--font-serif);
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+  line-height: var(--lh-snug);
+  transition: color var(--dur-fast) ease;
+}
+
+.day-card:hover .day-card-title {
+  color: var(--color-accent);
+}
+
+.day-card-summary {
+  grid-column: 2;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--fs-ui);
+  color: var(--color-text-muted);
+  line-height: var(--lh-ui);
+  margin-bottom: var(--space-1-5);
+  max-width: 62ch;
+}
+
+.day-card-link {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+    text-transform: uppercase;
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--track-caps);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.day-card-link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: none;
+}
+
+/* ── What it came to ─────────────────────────────────── */
+.experiment-conclusion {
+  margin-top: var(--space-2xl);
+  padding: var(--space-md) 0 0;
+  border-top: 1px dashed var(--color-border);
+  background: none;
+  border-radius: 0;
+}
+
+.experiment-conclusion h2 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  margin: 0 0 var(--space-2);
+  line-height: var(--lh-snug);
+}
+
+.experiment-conclusion p {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-3);
+  max-width: 66ch;
+}
+
+.experiment-conclusion p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .setup-steps {
+    gap: var(--space-3);
+  }
+
+  /* Single column on small screens, with the day label on one line. */
+  .day-card {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .day-card-header {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-bottom: var(--space-1-5);
+  }
+
+  .day-card-title,
+  .day-card-summary,
+  .day-card-link {
+    grid-column: 1;
+  }
+
+  .day-card-title {
+    font-size: var(--fs-body);
+  }
+}
+
+/* ── Notebooks ───────────────────────────────────────── */
+/* Every notebook day opens with the same title: the article size, light,
+   set tight, whatever the notebook. */
+.day-page-title,
+.recon .r-title {
+  margin: var(--space-2) 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-light);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.te-page {
+  max-width: var(--max-width);
+}
+
+
+/* ── Experiment Page ─────────────────────────────────── */
+.experiment-page .back-link {
+  display: inline-block;
+  margin-bottom: var(--space-xl);
+}
+
+.experiment-page-header {
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.experiment-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.experiment-title-row h1 {
+  margin-bottom: 0;
+}
+
+.experiment-status {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+    text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  padding-bottom: var(--space-0-5);
+}
+
+.experiment-status.active {
+  color: var(--color-accent);
+}
+
+.experiment-page-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.experiment-page-description {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--fs-body);
+  max-width: 62ch;
+  color: var(--color-text-secondary);
+  line-height: var(--lh-body);
+  margin-bottom: 0;
+}
+
+/* ── Progress Track ──────────────────────────────────── */
+.experiment-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl);
+  padding: 0 0 var(--space-md);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-border-light);
+  border-radius: 0;
+}
+
+/* Counted off as tally marks, as on the index. */
+.progress-track {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1-5);
+}
+
+.progress-dot {
+  width: 2px;
+  height: 15px;
+  border-radius: 0;
+  border: none;
+  background: var(--color-border);
+  transition: background var(--dur-base) ease;
+}
+
+.progress-dot.filled {
+  background: var(--color-accent);
+  border-color: transparent;
+}
+
+.progress-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-text-muted);
+  margin-left: auto;
+}
+
+/* ── Day Entries ──────────────────────────────────────── */
+.day-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+.day-entry {
+  padding-left: 0;
+}
+
+.day-heading {
+  font-family: var(--font-serif);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  margin: 0 0 var(--space-md) 0;
+}
+
+.day-bullets {
+  padding-left: var(--space-lg);
+  margin-bottom: 0;
+}
+
+.day-bullets li {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-sm);
+}
+
+.day-bullets li:last-child {
+  margin-bottom: 0;
+}
+
+.day-section {
+  margin-top: var(--space-xl);
+}
+
+.section-heading {
+  margin: 0 0 var(--space-xs) 0;
+}
+
+.section-subtitle {
+  margin-top: 0;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+}
+
+.results-table th {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-accent);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: var(--fw-bold);
+}
+
+.results-table td {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.results-table td:last-child {
+  color: var(--color-accent);
+  font-weight: var(--fw-bold);
+}
+
+.experiment-empty {
+  text-align: center;
+  padding: var(--space-2xl) var(--space-lg);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.experiment-empty p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .experiment-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .experiment-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+}
+
+/* The theme reveal is one circle over the whole page, header included. */
+html.theme-swap body > header {
+  view-transition-name: none;
+}
+
+@media (max-width: 600px) {
+  /* The second running head ("6 essays, 42 minutes") crowds the first on a
+     narrow line; the page says it again below. */
+  .folio-rule .folio-mark:last-child:not(:first-child) {
+    display: none;
+  }
+
+}
+
+/* ── No filler rules ────────────────────────────────────
+   The thin lines that only ran beside a small label (in a page's running
+   head, in an article's head) are gone, and so is the second rule inside
+   the footer; the spacers stay, so everything sits where it did. Lines
+   that give a page its structure (beside a year, above the figures, at
+   the end of a post, above the footer) are kept. */
+.mast-line,
+.rule-line,
+.folio-line {
+  background: transparent !important;
+}
+
+.foot-cols {
+  border-top: none !important;
+}
+
+/* ── Free pages ─────────────────────────────────────────
+   A page marked .free has no box: it runs the width of the screen, with
+   margins that grow and shrink with it. */
+main:has(> .free) {
+  padding-inline: var(--axis);
+}
+
+main > .free {
+  max-width: none !important;
+  width: 100%;
+}
+
+html,body{overflow-x:clip;}
+
+.margin-toc { transition: opacity var(--dur-slow) ease; }
+.margin-toc.under-cover { opacity: 0; pointer-events: none; }
+/* Once the footer comes up, the contents step aside rather than sit over it. */
+.margin-toc.past-end { opacity: 0; pointer-events: none; }
+
+/* The essay may rise into the faded foot of its header plate, so it sits
+   above the plate's frame of paper. */
+.blog-post-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* The opening's empty space lets the pointer through to the drawing
+   behind it (its dots can be clicked); its words and controls still take it. */
+.free { pointer-events: none; }
+.free > *:not(.first-screen) { pointer-events: auto; }
+.first-screen { pointer-events: none; }
+.first-screen > *,
+.first-screen > .mast > * { pointer-events: auto; }
+
+
+/* On a phone the opening's sketch has a band of its own at the top, and
+   the words begin below it. */
+@media (max-width: 759px) {
+  .first-screen { padding-top: 46svh; }
+}
+
+/* On the index pages the opening (title, figures, search and topics) is
+   the whole first screen on anything wider than a phone, whatever the
+   window, and the list begins below the fold, as About does. */
+@media (min-width: 760px) {
+  /* The opening is the whole first screen, set like a page: the page's
+     name at the head with "Why I write these" across from it, the middle
+     left open for the sketch, and at the foot the sentence with the
+     search straight after it, read as one passage. The note, opened,
+     unfolds full width into the open middle. The list begins below the
+     fold. */
+  .first-screen {
+    display: grid;
+    /* The whole top is the drawing's. Below it, the sentence with the
+       note's button in the space to its right, then the search. */
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto auto;
+    column-gap: var(--space-6);
+    min-height: calc(100svh - var(--head-h, 4.5rem) - var(--main-pt, 2rem));
+    padding-top: var(--space-xl);
+    padding-bottom: var(--space-lg);
+  }
+
+  .first-screen > .mast {
+    display: contents;
+  }
+
+  /* The name and the note's button share the head line; the button
+     never moves, and the note unfolds under the line into the open
+     middle. */
+
+
+  .first-screen .page-name {
+    grid-area: 2 / 1 / 3 / 3;
+    align-self: end;
+  }
+
+  .first-screen .mast > .why {
+    position: relative;
+    grid-area: 3 / 2 / 4 / 3;
+    align-self: end;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .first-screen .mast > .why summary {
+    display: flex;
+    width: max-content;
+  }
+
+  .first-screen .mast > .why summary,
+  .first-screen .mast > .why .why-body {
+    pointer-events: auto;
+  }
+
+  /* The note opens as a panel over the drawing, not into the page. */
+  .first-screen .mast > .why .why-body {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--space-3));
+    width: min(62ch, 70vw);
+    max-height: 60svh;
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--space-5);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    z-index: 3;
+  }
+
+  /* While the note is open, the sketch behind steps back for the reading. */
+  body:has(.first-screen .why[open]) .sketch-bg {
+    opacity: 0.12;
+    transition: opacity var(--dur-base) ease;
+  }
+
+  .first-screen .page-statement {
+    grid-area: 3 / 1 / 4 / 2;
+    align-self: end;
+  }
+
+  .first-screen > .console {
+    grid-area: 4 / 1 / 5 / 3;
+    margin: var(--space-lg) 0 0;
+  }
+
+  /* The step above the fold is the screen's own padding, the same on every
+     page, not whatever margin the last block happens to carry. */
+  main .first-screen > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* Every figure blends inside its own frame of the page's paper, so no
+   layer above it (a fade, a transform, a z-index) can change its colour. */
+.row-fig, .entry-fig, .post-cover {
+  isolation: isolate;
+  background-color: var(--color-bg);
+}
+
+/* ── Nothing scrolls sideways, anywhere ─────────────────────────
+   The page itself is clipped to the screen (clip, not hidden, so sticky
+   headers still stick). Code wraps instead of running off; long
+   equations and wide diagrams are scaled down to fit their column by the
+   layout's script, never scrolled. */
+/* Smooth only for a jump the reader asked for: a clicked link has focus.
+   On load, on restoring a position, or on a link from another page, the
+   browser lands at once instead of gliding there by itself. */
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within { scroll-behavior: smooth; }
+}
+
+html {
+  /* At the window: iOS Safari honours this one. */
+  overflow-x: hidden;
+  /* No sideways rubber-band either. */
+  overscroll-behavior-x: none;
+}
+
+body {
+  /* Clip, not hidden, so the body does not become a scroller of its own
+     and sticky headers still stick. */
+  overflow-x: clip;
+  /* A finger can scroll the page up and down and zoom it, never push it
+     sideways. */
+  touch-action: pan-y pinch-zoom;
+}
+
+pre,
+pre code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+
+pre,
+.katex-display,
+.mini-diagram,
+.arch-diagram,
+[class*="table-wrap"] {
+  overflow-x: hidden !important;
+  /* Clip where supported: hidden would make the other axis a scroll box. */
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+/* Hidden on one axis makes the other a scroll box, and tall maths (a
+   fraction, a matrix) then scrolls by a few pixels. Clip instead: it hides
+   sideways overflow and leaves the height alone. */
+.katex-display {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+
+/* ── Contents on a phone or a tablet ─────────────────────────────
+   No margin to hold the list, so a chip at the foot of the screen names
+   the section being read.
+   Touched, it raises the whole list as a sheet from the bottom edge: a
+   grip, "Contents", where you are (03 of 09) and a plain Close, then the
+   sections as large rows, the one being read marked in the accent. The
+   sheet closes from Close, the veil, Escape, or by pulling it down; the
+   page behind holds still while it is open. Only transform and opacity
+   move. */
+.toc-chip,
+.toc-veil,
+.toc-grip,
+.toc-count,
+.toc-close {
+  display: none;
+}
+
+@media (max-width: 1239px) {
+  .toc-chip {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    z-index: var(--z-float);
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    max-width: min(calc(100vw - 160px), 360px);
+    padding: var(--space-2) var(--space-4);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: var(--shadow-float);
+    transform: translateX(-50%);
+    cursor: pointer;
+    transition: opacity var(--dur-base) ease, transform var(--dur-base) ease;
+  }
+
+  .toc-chip-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    align-self: center;
+    stroke: var(--color-accent);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .toc-chip-text {
+    overflow: hidden;
+    font-family: var(--font-serif);
+    font-size: var(--fs-small);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .margin-toc.under-cover + .toc-chip,
+  .margin-toc.past-end + .toc-chip,
+  .margin-toc.toc-open + .toc-chip {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(var(--space-3));
+  }
+
+  /* The sheet: always laid out, held below the screen until raised. */
+  .margin-toc.ready {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-sheet);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: auto;
+    max-height: min(72svh, 560px);
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: hidden;
+    border-top: 1px solid var(--color-border);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--color-bg);
+    box-shadow: var(--shadow-sheet);
+    opacity: 1;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
+  }
+
+  .margin-toc.ready.toc-open {
+    visibility: visible;
+    transform: translateY(0);
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s;
+  }
+
+  .margin-toc.toc-drag {
+    transition: none;
+  }
+
+  .toc-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5) var(--space-3);
+    border-bottom: 1px solid var(--color-border-light);
+    touch-action: none;
+  }
+
+  .toc-grip {
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
+    transform: translateX(-50%);
+  }
+
+  .toc-head .toc-title {
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc-count {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-caps);
+    color: var(--color-accent);
+  }
+
+  .toc-close {
+    display: block;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .margin-toc.ready ol {
+    flex: 1;
+    min-height: 0;
+    padding: var(--space-2) var(--space-5) var(--space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-left: 0;
+  }
+
+  .margin-toc.ready li::before {
+    left: calc(-1 * var(--space-5));
+    width: 3px;
+    top: var(--space-2);
+    bottom: var(--space-2);
+  }
+
+  .margin-toc.ready a {
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    font-size: var(--fs-ui);
+    line-height: var(--lh-snug);
+    color: var(--color-text-secondary);
+  }
+
+  .margin-toc.ready li + li a {
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .margin-toc.ready li.active a {
+    color: var(--color-text);
+  }
+
+  .margin-toc.ready li.active .toc-num {
+    color: var(--color-accent);
+  }
+
+  .toc-veil {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-veil);
+    display: block;
+    background: color-mix(in srgb, var(--color-text) 22%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-base) ease;
+  }
+
+  .margin-toc.toc-open ~ .toc-veil {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* The page holds still under an open sheet. */
+  html.toc-locked,
+  html.toc-locked body {
+    overflow: hidden;
+  }
+}
+
+/* ── Page headings ─────────────────────────────────────────────
+   One heading for every index page (Blogs, Thoughts, Contact), said as a
+   sentence: the page's name small in the accent, then what the collection
+   is at a reading-display size, its counts in italic orange. On Blogs and
+   Thoughts the search below continues the sentence at the same size.
+   Pages set only their own spacing around these, never the type. */
+/* The mast: one display title for every page that opens a section of the
+   site (Home's name, Blogs, Thoughts, Contact). Hairline weight at the
+   largest size on the site, set tight enough that the words lock
+   together, the last word in the italic accent. It starts on the axis and
+   is allowed to be the loudest thing on the screen; everything near it
+   is quiet. */
+.mast-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-display-xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-mast);
+  letter-spacing: var(--track-mast);
+  color: var(--color-text);
+  /* Optical alignment: the serif's side bearing would set the title a
+     hair right of the axis that the small text beneath sits on. */
+  margin-left: -0.04em;
+  /* Room for the italic's overhang. */
+  padding-right: 0.12em;
+  text-wrap: balance;
+}
+
+.mast-title em {
+  font-style: italic;
+  font-weight: var(--fw-light);
+  letter-spacing: var(--track-tight);
+  color: var(--color-accent);
+}
+
+.page-statement {
+  max-width: 21em;
+  margin: var(--space-lg) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-statement);
+  font-weight: var(--fw-light);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
+  color: var(--color-text);
+}
+
+.page-statement em {
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+/* The search, as the end of the heading's sentence: "Find the one
+   about", then the field, at the statement's own size. */
+.seek-lead {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-light);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
+  color: var(--color-text-secondary);
+}
+
+.seek:has(.seek-lead) input {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-light);
+  line-height: var(--lh-tight);
+}
+
+/* On a phone the lead takes its own line, the field the whole next one. */
+@media (max-width: 760px) {
+  .seek:has(.seek-lead) {
+    flex-wrap: wrap;
+  }
+
+  .seek-lead {
+    flex-basis: 100%;
+  }
+}
+
+/* ── The console ───────────────────────────────────────────────
+   Search and topics, the same on every index page: one line to search
+   on, a note of what it found, and the topics as words. */
+.console {
+  margin: var(--space-lg) 0 var(--space-2xl);
+}
+
+.seek {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+  max-width: 40rem;
+  padding: var(--space-1-5) 0 var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  transition: border-color var(--dur-base) ease;
+}
+
+.seek:focus-within {
+  border-color: var(--color-accent);
+}
+
+.seek input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  outline: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
+  color: var(--color-text);
+}
+
+.seek input::placeholder {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.seek-key,
+.seek-clear {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.seek-key {
+  padding: 1px var(--space-1-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  user-select: none;
+}
+
+.seek-clear {
+  display: none;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.seek-clear:hover {
+  color: var(--color-accent);
+}
+
+/* Once something is typed, the slash key gives way to the way out. */
+.seek.has-value .seek-key {
+  display: none;
+}
+
+.seek.has-value .seek-clear {
+  display: inline;
+}
+
+.console-note {
+  margin: var(--space-sm) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.console-note:empty {
+  display: none;
+}
+
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1-5) var(--space-5);
+  margin-top: var(--space-lg);
+}
+
+/* The topics stay folded away until the reader goes to the search: they
+   show while the search has focus or words in it, while a topic is
+   chosen, and while the pointer is on them (so a click lands even where
+   the search loses focus first). */
+.console .themes {
+  display: none;
+}
+
+.console:focus-within .themes,
+.console:has(.seek.has-value) .themes,
+.console:has(.idx.active) .themes,
+.console .themes:hover {
+  display: flex;
+}
+
+.themes-name {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.theme-strip {
+  display: contents;
+}
+
+.idx {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--color-text-secondary);
+  transition: color var(--dur-fast) ease;
+}
+
+.idx:hover,
+.idx:focus-visible,
+.idx.active {
+  color: var(--color-accent);
+  outline: none;
+}
+
+.idx-n {
+  margin-left: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  vertical-align: super;
+  color: var(--color-accent);
+}
+
+/* ── "Why I write these" ───────────────────────────────────────
+   The same folded note under every page heading: an outlined pill with an
+   orange plus that turns to a minus, and the note at reading size behind
+   a hairline. */
+.why {
+  margin-top: var(--space-lg);
+}
+
+.why summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--color-text);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+/* On a phone the button is a quieter, smaller pill. */
+@media (max-width: 759px) {
+  .why summary {
+    gap: var(--space-1-5);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--fs-micro);
+  }
+}
+
+.why summary::-webkit-details-marker {
+  display: none;
+}
+
+.why summary::before {
+  content: '+';
+  font-size: var(--fs-small);
+  line-height: var(--lh-none);
+  color: var(--color-accent);
+}
+
+.why[open] summary::before {
+  content: '−';
+}
+
+.why summary:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Opened and closed by the layout's script, the note unfolds and folds
+   rather than appearing at once. */
+.why-body {
+  overflow: hidden;
+  max-width: 38rem;
+  margin-top: var(--space-md);
+  padding-left: var(--space-md);
+  border-left: 1px solid var(--color-border-light);
+}
+
+.why-body p {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-secondary);
+}
+
+
+/* ── Technical posts on a wide screen ─────────────────────
+   The prose keeps a reading measure; what needs room (displayed maths,
+   code, tables, diagrams and charts) opens out on both sides of it, as
+   far as the screen allows without reaching the contents in the margin,
+   which sits close beside it rather than at the window's edge. */
+@media (min-width: 1240px) {
+  body:has(main > .blog-post.tech) {
+    --toc-w: 15rem;
+    --toc-gap: 2.75rem;
+    --toc-edge: 2rem;
+    --wide: min(980px, calc(var(--vw) - 2 * (var(--toc-w) + var(--toc-gap) + var(--toc-edge))));
+  }
+  main > .blog-post.tech { --measure: 680px; }
+
+  .blog-post.tech .blog-post-content > p > .katex-display,
+  .blog-post.tech .blog-post-content > span > .katex-display,
+  .blog-post.tech .blog-post-content > .eq-block,
+  .blog-post.tech .blog-post-content > .derivation-block,
+  .blog-post.tech .blog-post-content > pre,
+  .blog-post.tech .blog-post-content > table,
+  .blog-post.tech .blog-post-content > .mini-diagram,
+  .blog-post.tech .blog-post-content > [class*='diagram'],
+  .blog-post.tech .blog-post-content > [class*='chart'],
+  .blog-post.tech .blog-post-content > [class*='table-wrap'],
+  .blog-post.tech .blog-post-content > [class*='grid'],
+  .blog-post.tech .blog-post-content > .three-col {
+    width: var(--wide);
+    max-width: var(--wide);
+    margin-left: calc((100% - var(--wide)) / 2);
+    margin-right: calc((100% - var(--wide)) / 2);
+    box-sizing: border-box;
+  }
+  /* A wide equation still centres on the text, so it reads in line with it. */
+  .blog-post.tech .blog-post-content .katex-display { text-align: center; }
+
+  body:has(main > .blog-post.tech) .margin-toc {
+    left: max(var(--toc-edge), calc((var(--vw) - var(--wide)) / 2 - var(--toc-w) - var(--toc-gap)));
+    width: var(--toc-w);
+    padding: 0;
+  }
+}
+
+/* A large screen: a little more measure and a little larger type, the line
+   length staying where reading is easy. */
+@media (min-width: 1600px) {
+  main > .blog-post.tech { --measure: 720px; }
+  .blog-post.tech .blog-post-content p,
+  .blog-post.tech .blog-post-content li { font-size: var(--fs-body-wide); }
+}
+
+/* ── The opening letter ─────────────────────────────────────────
+   Every essay begins with its first letter dropped three lines deep, in
+   the mast's hairline and the accent: the one ornament an essay gets,
+   and it marks where reading starts. Where the browser can sink a letter
+   into the lines exactly, it does; elsewhere it floats. */
+.blog-post-content > p:first-of-type::first-letter {
+  float: left;
+  margin: var(--space-1-5) var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-size: 3.7em;
+  font-weight: var(--fw-display);
+  font-style: normal;
+  line-height: var(--lh-mast);
+  color: var(--color-accent);
+}
+
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .blog-post-content > p:first-of-type::first-letter {
+    float: none;
+    font-size: inherit;
+    line-height: inherit;
+    -webkit-initial-letter: 3;
+    initial-letter: 3;
+    margin: 0 var(--space-3) 0 0;
+  }
+}
