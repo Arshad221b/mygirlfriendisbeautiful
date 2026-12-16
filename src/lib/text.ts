@@ -104,6 +104,10 @@ export function surfaceOf(stemmed: string): string {
 export function proseOf(raw: string): string {
   let s = raw.replace(/^---[\s\S]*?---/, '');
   s = s.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
+  /* Template expressions are code, not prose: {post.title}, or a .map()
+     whose arrow would otherwise end a tag early. Astro text never holds a
+     bare brace, so every pair goes, innermost first. */
+  for (let prev = ''; prev !== s; ) { prev = s; s = s.replace(/\{[^{}]*\}/g, ' '); }
   s = s.replace(/<[^>]+>/g, ' ');
   s = s.replace(/&(?:nbsp|#160);/g, ' ')
        .replace(/&(?:amp|#38);/g, '&')

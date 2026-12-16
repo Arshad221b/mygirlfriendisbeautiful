@@ -151,7 +151,7 @@ const byIndex = new Map(posts.map((p, i) => [p.slug, i]));
                   <p>{post.description}</p>
                   <span class="entry-topic">{topicName(topics[topTopic[i].k].words)}</span>
                 </span>
-                <span class="entry-fig"><span class="fig-ink"><img src={img(`/images/thoughts/${post.slug}.jpg`, 800)} data-ink="gray feather-88@719" crossorigin="anonymous" alt="" width="1600" height="840" loading="lazy" decoding="async" /></span></span>
+                <span class="entry-fig"><span class="fig-ink"><img src={!has(`/images/thoughts/${post.slug}.jpg`) && post.cover ? post.cover : img(`/images/thoughts/${post.slug}.jpg`, 800)} data-ink="gray feather-88@719" crossorigin="anonymous" alt="" width="1600" height="840" loading="lazy" decoding="async" /></span></span>
               </a>
             </li>
           );

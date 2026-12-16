@@ -34,7 +34,7 @@ function unescape(s: string): string {
 
 export type Post = {
   slug: string; title: string; date: string; description: string;
-  tags: string[]; thumb?: string; plate?: string; text: string; words: number;
+  tags: string[]; thumb?: string; plate?: string; cover?: string; text: string; words: number;
 };
 
 const collected: Post[] = [];
@@ -62,6 +62,9 @@ for (const [path, raw] of Object.entries(sources)) {
     tags,
     thumb: img?.replace('/upload/', '/upload/w_300,h_200,c_fill,g_center,q_auto,f_auto/'),
     plate: img?.replace('/upload/', '/upload/w_720,h_480,c_fill,g_center,q_auto,f_auto/'),
+    /* At the size of an index plate, for an essay that has photographs of
+       its own but no plate uploaded under its name. */
+    cover: img?.replace('/upload/', '/upload/w_800,h_420,c_fill,g_auto,q_auto,f_auto/'),
     text: prose,
     words: (prose.match(/[A-Za-z'’]+/g) ?? []).length,
   });
