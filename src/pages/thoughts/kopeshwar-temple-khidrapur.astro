@@ -1,0 +1,433 @@
+---
+/* Kopeshwar Temple: a visit, told with the photographs from it.
+
+   Each photograph takes the shape of what it shows. The open roof is
+   cut as a circle, with the eight guardians of the directions set
+   around it at their own points of the compass. The band of elephants
+   runs across the whole window as one long strip, the way it runs
+   around the temple. Tall pillars stand in the margin beside the
+   paragraph about them. The rest are laid on twelve columns across the
+   frame in pairs of different sizes, one dropped lower than the other,
+   so nothing sits in a row of equal boxes.
+
+   The pictures live in Cloudinary under site/thoughts/kopeshwar/NN (see
+   lib/media). The first is also named in full below, because the
+   Thoughts index and the shared card take an essay's first Cloudinary
+   address as its picture. */
+
+import ThoughtPost from '../../layouts/ThoughtPost.astro';
+import { img, widths } from '../../lib/media';
+
+const COVER = 'https://res.cloudinary.com/dpq4fqlde/image/upload/site/thoughts/kopeshwar/01';
+const CLOUD = 'https://res.cloudinary.com/dpq4fqlde/image/upload';
+
+type Photo = { w: number; h: number; cap: string; alt: string };
+const P: Record<string, Photo> = {
+  '01': { w: 2000, h: 1125, cap: 'The Swargamandapa, the round hall in front of the temple', alt: 'Kopeshwar Temple in Khidrapur from the front: the round Swargamandapa on rows of turned basalt pillars under a low domed roof, with stone elephants by the steps' },
+  '02': { w: 2000, h: 1500, cap: 'The open roof, from inside', alt: 'Looking up from inside the Swargamandapa of Kopeshwar Temple at the round opening in the roof, ringed by carved pillars' },
+  '13': { w: 1500, h: 2000, cap: 'Elephants at a corner of the sanctum', alt: 'A corner of the Kopeshwar Temple sanctum wall in evening light, with the stone elephants at its base, trunks broken' },
+  '17': { w: 1500, h: 2000, cap: 'Brackets at a corner of the round hall', alt: 'Turned basalt pillars and stone brackets at a corner of the Swargamandapa roof against a blue sky' },
+  '05': { w: 1500, h: 2000, cap: 'Every ring of these is round', alt: 'Lathe-turned basalt pillars inside Kopeshwar Temple, with the houses of Khidrapur behind them' },
+  '11': { w: 2000, h: 1500, cap: 'The outer wall of the sanctum', alt: 'The outer wall of the Kopeshwar Temple sanctum: pilasters and niches of carved figures above a band of stone elephants' },
+  '12': { w: 1500, h: 2000, cap: 'A window niche on the sanctum', alt: 'One face of the Kopeshwar Temple sanctum in evening light, with a window niche in the middle and elephants along the base' },
+  '04': { w: 1240, h: 1240, cap: 'Looking straight up. The eight guardians are set around it by direction.', alt: 'Looking straight up through the round opening of the Swargamandapa: a circle of sky inside a carved basalt ring' },
+  '03': { w: 2000, h: 1500, cap: 'Gods on their mounts, under the ring of the roof', alt: 'Two gods seated on their mounts, carved on brackets under the ring of the Swargamandapa roof' },
+  '06': { w: 2000, h: 1500, cap: 'One of them, with small shrines carved along the beam', alt: 'A crowned god seated on the shoulders of a figure, carved on a bracket under the Swargamandapa roof, with small carved shrines along the beam beside it' },
+  '15': { w: 2000, h: 620, cap: 'The elephant band', alt: 'The band of stone elephants running along the stepped outer wall of Kopeshwar Temple, with carved figures between them' },
+  '07': { w: 1500, h: 2000, cap: 'Faces and hands, mostly broken', alt: 'A row of standing crowned figures carved in relief in basalt, faces and hands chipped' },
+  '10': { w: 1500, h: 2000, cap: 'A figure in a niche on a carved post', alt: 'Looking up a carved basalt post at a female figure in a niche' },
+  '09': { w: 1500, h: 2000, cap: 'Light on a carving at the foot of a pillar', alt: 'Light falling on a small carved figure at the base of a pillar inside Kopeshwar Temple' },
+  '16': { w: 2000, h: 1500, cap: 'The Swargamandapa from the side', alt: 'The Swargamandapa of Kopeshwar Temple from the side: rows of pillars under a lumpy domed roof on a black basalt platform' },
+  '14': { w: 1500, h: 2000, cap: 'The sanctum and its tower', alt: 'The sanctum of Kopeshwar Temple and its stepped shikhara with an orange flag on top, in morning haze' },
+  '08': { w: 1500, h: 2000, cap: 'Still a working temple', alt: 'A small Ganesha at the foot of a pillar with red hibiscus on it, and a rangoli on the floor reading Shri Ganeshaya Namah' },
+  '18': { w: 2000, h: 1500, cap: 'Me, for scale', alt: 'Arshad Kazi standing in front of the Swargamandapa of Kopeshwar Temple' },
+};
+
+/* Two photographs are cut before they are sized: the roof to the circle
+   of its opening, the elephants to the band they stand on. */
+const CUT: Record<string, string> = {
+  '04': 'c_crop,w_1240,h_1240,x_445,y_0',
+  '15': 'c_crop,w_2000,h_620,x_0,y_560',
+};
+const src = (n: string, w: number) =>
+  CUT[n] ? `${CLOUD}/${CUT[n]}/f_auto,q_auto,w_${w},c_limit/site/thoughts/kopeshwar/${n}` : img(`/images/thoughts/kopeshwar/${n}.jpg`, w);
+const set = (n: string, ws = [600, 900, 1200, 1600]) => ws.map(w => `${src(n, w)} ${w}w`).join(', ');
+
+/* Each group is one row across the frame, every photograph in it the
+   same height: each takes a share of the width equal to its width over
+   its height. */
+const pairs: Record<string, string[]> = {
+  opening: ['02', '13'],
+  walls: ['17', '11', '05'],
+  riders: ['03', '06'],
+  broken: ['07', '10', '09'],
+  sanctum: ['16', '14', '12'],
+  end: ['08', '18'],
+};
+const share = (row: string[]) => row.reduce((t, n) => t + P[n].w / P[n].h, 0);
+
+/* The eight guardians, at their points of the compass: north at the top,
+   east to the right, as on a map. */
+const dikpalas = [
+  { dir: 'North', god: 'Kubera', mount: '', a: -90 },
+  { dir: 'North-east', god: 'Ishana', mount: '', a: -45 },
+  { dir: 'East', god: 'Indra', mount: 'on an elephant', a: 0 },
+  { dir: 'South-east', god: 'Agni', mount: 'on a ram', a: 45 },
+  { dir: 'South', god: 'Yama', mount: 'on a buffalo', a: 90 },
+  { dir: 'South-west', god: 'Nirriti', mount: '', a: 135 },
+  { dir: 'West', god: 'Varuna', mount: 'on a sea-creature', a: 180 },
+  { dir: 'North-west', god: 'Vayu', mount: 'on a deer', a: -135 },
+];
+
+/* For search engines: what the essay is about, and the photographs that
+   belong to it, with what each one shows. */
+const place = {
+  '@type': ['HinduTemple', 'TouristAttraction'],
+  name: 'Kopeshwar Temple',
+  alternateName: ['Koppeshwar Temple', 'Kopeshwar Mandir, Khidrapur'],
+  description: 'A 12th-century basalt temple to Shiva at Khidrapur on the Krishna river, known for its open-roofed round hall (Swargamandapa) on 48 pillars and a base of 92 carved elephants.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Khidrapur', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+  geo: { '@type': 'GeoCoordinates', latitude: 16.6158, longitude: 74.685 },
+};
+const images = Object.keys(P).map(n => ({ url: img(`/images/thoughts/kopeshwar/${n}.jpg`, 2000), caption: P[n].alt, width: CUT[n] ? 2000 : P[n].w, height: CUT[n] ? 1500 : P[n].h }));
+---
+
+<ThoughtPost
+  title="Kopeshwar Temple, Khidrapur (12th century)"
+  date="2026-12-16"
+  description="Kopeshwar Temple, Khidrapur, near Kolhapur: a 12th-century basalt temple with an open-roofed round hall, 92 stone elephants, and no Nandi outside."
+  tags={['kopeshwar', 'temple', 'khidrapur', 'kolhapur', 'maharashtra', 'architecture', 'history', 'hinduism', 'travel', 'shilahara', 'swargamandapa']}
+  about={place}
+  images={images}
+>
+
+<div class="place">Khidrapur, Kolhapur district, Maharashtra <span>16.616° N, 74.685° E</span></div>
+
+<figure class="ph bleed">
+  <img src={src('01', 1600)} srcset={set('01', [800, 1200, 1600, 2000])} sizes="100vw" width={P['01'].w} height={P['01'].h} alt={P['01'].alt} decoding="async" fetchpriority="high" />
+  <figcaption>{P['01'].cap}</figcaption>
+</figure>
+
+<p>If you walk into Kopeshwar temple without knowing anything, you would notice three things: a round hall with a round open roof, a band of stone elephants around the base of the temple (with almost all the trunks broken), and the strange fact that even though it’s a Shiva temple, there’s no Nandi outside!</p>
+
+<div class="pair">
+  {pairs.opening.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={`(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(pairs.opening))}vw`} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>Khidrapur and the basalt</h2>
+
+<p>Khidrapur is a small village on the bank of the Krishna river, around 60 km from Kolhapur city (and around 36 km from Sangli), right where Maharashtra meets Karnataka. The temple was built in the 12th century, mostly credited to the Shilahara king Gandaraditya, although some people think the work started much earlier under the Chalukyas and the Shilaharas only finished it.</p>
+
+<p>It’s known for its absolutely intricate Deccan style architecture, made with rather common but black and shiny basalt stone (apparently brought from the Sahyadris), which has kept its sharp corners and intricate deities intact for over 8 centuries! The pillars in the round hall look like they were turned on a lathe, every ring of them perfectly round, which is crazy when you remember it’s basalt and it’s the 12th century.</p>
+
+<div class="pair">
+  {pairs.walls.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={`(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(pairs.walls))}vw`} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>The round hall</h2>
+
+<p>The temple is basically four parts in a line: the Swargamandapa (the round hall), the Sabhamandapa (the main hall, with 60 more pillars and 10 dvarapalas guarding its door), a small antarala, and then the garbhagriha where the lingas are.</p>
+
+<p>This temple, still active, partially neglected and not well known, has a very interesting combo which isn’t common. It has lingas (the phallic figure) for both Shiva and Vishnu under the same roof: Kopeshwar for Shiva and Dhopeshwar for Vishnu.</p>
+
+<p>The Swargamandapa is the part everyone takes pictures of, and for good reason. 48 pillars in three circles hold up a roof with a round hole in the middle, around 13 to 14 feet wide, and right under it on the floor there’s a round stone (the rangashila) of about the same size, cut from a single piece. One theory is that the hall was used for yagnas and the hole let the smoke out; another is that it was simply made for looking at the sky. Around the edge of the opening are 12 gods with their sculptures. Eight are the dikpalas, the guardians of the eight directions, and the other four are Vishnu, Shiva, Surya and Kartikeya.</p>
+
+<figure class="sky">
+  <div class="sky-dial">
+    <img src={src('04', 1000)} srcset={set('04', [500, 800, 1000, 1240])} sizes="(max-width: 600px) 86vw, 34rem" width={P['04'].w} height={P['04'].h} alt={P['04'].alt} loading="lazy" decoding="async" />
+    <ol class="dirs">
+      {dikpalas.map(d => (
+        <li style={`--a:${d.a}deg`}><span class="dir">{d.dir}</span><span class="god">{d.god}</span>{d.mount && <span class="mount">{d.mount}</span>}</li>
+      ))}
+    </ol>
+  </div>
+  <figcaption>{P['04'].cap}</figcaption>
+</figure>
+
+<div class="pair">
+  {pairs.riders.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={`(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(pairs.riders))}vw`} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>The 92 elephants</h2>
+
+<p>The elephants are 92. They run around the whole base of the temple at eye level, as if they’re carrying it on their backs, and each one is carved a little differently. Almost all of them have lost their trunks (one account says only 6 still have them). In fact most of the statues inside have been broken too, either deliberately or over time. Most accounts blame Aurangzeb’s army around 1702, but historians apparently still don’t agree on who tried to demolish this temple’s beauty over the years.</p>
+
+<figure class="ph band">
+  <img src={src('15', 1600)} srcset={set('15', [800, 1200, 1600, 2000])} sizes="100vw" width={P['15'].w} height={P['15'].h} alt={P['15'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['15'].cap}</figcaption>
+</figure>
+
+<p>The walls above the elephants are packed. Gods, dancers, musicians, and scenes from the Ramayana, the Mahabharata and even the Panchatantra, if you have the patience to stand there and read them.</p>
+
+<h2>Gods from different sects</h2>
+
+<p>One interesting fact (which these days fascinates me as I’m reading more about Hinduism) is how this temple, just like many temples from that era, shows a kind of secularism by showing gods from different sects: Varaha, Ardhanarishvara, even Buddha. The relationship between the worshippers of Vishnu and Shiva swung between rivalry and reconciliation, and basically, both absorbed each other’s traditions over time. This temple is one example of that exact phenomenon.</p>
+
+<p>There are around a dozen inscriptions on the temple as well, and almost all of them are in old Kannada. Only one is in Sanskrit, in Devanagari, put up by the Yadava king Singhana near the south entrance.</p>
+
+<div class="pair">
+  {pairs.broken.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={`(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(pairs.broken))}vw`} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>Where is the Nandi?</h2>
+
+<p>Although beautiful, it is an unfinished monument. The Shilaharas built most of it, and then the Yadavas of Devagiri took over the region and renovated it (that’s what the Sanskrit inscription is about). Even the shikhara over the sanctum looks a bit out of sync with the rest of the temple, like it was added later. I assume that’s the reason for the missing Nandi outside.</p>
+
+<p>The locals have a mythological theory as well. Shiva was angry (kop) after Sati’s death at her father Daksha’s yagna, and Vishnu brought him here to calm him down. That’s why Vishnu is inside with him, and Nandi stayed behind at Yadur, Daksha’s place across the Krishna, where there’s a Nandi at the Virbhadra temple.</p>
+
+<div class="pair">
+  {pairs.sanctum.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={`(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(pairs.sanctum))}vw`} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>Going there</h2>
+
+<p>It’s still a working temple. The biggest day is Mahashivratri, there’s a small procession every Monday, and it’s open from sunrise to sunset.</p>
+
+<p>It’s an absolute gem in the architectural, cultural and historical sense, but just like many other monuments in India it is severely neglected and really underdeveloped for tourism to grow (although decently accessible by road). I just wanted to let people know about this beauty. Must visit whenever you’re near Kolhapur.</p>
+
+<div class="pair">
+  {pairs.end.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={`(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(pairs.end))}vw`} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+</ThoughtPost>
+
+<style>
+  /* ── Where it is ─────────────────────────────────────────────
+     A dateline under the title: the place, then its coordinates. */
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .place span {
+    color: var(--color-accent);
+  }
+
+  /* ── Photographs ─────────────────────────────────────────────
+     No frame, no shadow, no rounded corners: the photograph and, under
+     it, one plain line in the reading serif, flush left. */
+  .ph {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .ph img,
+  .sky img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--color-surface);
+  }
+
+  figcaption {
+    max-width: 34rem;
+    margin-top: var(--space-2);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--color-text-muted);
+  }
+
+  /* The opening photograph: the whole width of the window. */
+  .ph.bleed,
+  .ph.band {
+    width: var(--vw);
+    margin: var(--space-lg) 0 var(--space-2xl) calc(50% - var(--vw) / 2);
+  }
+
+  .ph.bleed img {
+    aspect-ratio: 16 / 9;
+    max-height: 88svh;
+    object-fit: cover;
+    object-position: center 60%;
+  }
+
+  .ph.bleed figcaption,
+  .ph.band figcaption {
+    margin-inline: var(--axis);
+  }
+
+  /* The elephants: one long strip across the window, as they run round
+     the temple. */
+  .ph.band {
+    margin-block: var(--space-2xl);
+  }
+
+  /* A row across the frame: every photograph in it the same height, the
+     gaps between them all the same. */
+  .pair {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1320px);
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  .pair .ph {
+    flex: var(--r) 1 0;
+  }
+
+  /* ── The sky and the eight directions ──────────────────────────
+     The roof's opening cut to its circle, and the dikpalas set round it
+     at their points of the compass, as they stand round the hall. */
+  .sky {
+    --d: min(34rem, calc(var(--vw) - 2 * var(--axis) - 19rem));
+    --ring: calc(var(--d) / 2 + 5.2rem);
+    width: calc(var(--d) + 2 * 9.5rem);
+    margin: var(--space-3xl) 0 var(--space-3xl) calc(50% - (var(--d) + 2 * 9.5rem) / 2);
+  }
+
+  .sky-dial {
+    position: relative;
+    height: calc(var(--d) + 2 * 5.5rem);
+  }
+
+  .sky img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--d);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .dirs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dirs li {
+    position: absolute;
+    top: calc(50% + sin(var(--a)) * var(--ring));
+    left: calc(50% + cos(var(--a)) * var(--ring));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 9rem;
+    margin: 0;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .dir {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .god {
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    color: var(--color-text);
+  }
+
+  .mount {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-small);
+    color: var(--color-text-secondary);
+  }
+
+  .sky figcaption {
+    margin: var(--space-md) auto 0;
+    text-align: center;
+  }
+
+  /* Phones: the guardians as a list under the circle, and every
+     photograph the width of the screen with its caption on the margin. */
+  @media (max-width: 759px) {
+    .sky {
+      --d: min(34rem, 86vw);
+      width: auto;
+      margin-inline: 0;
+    }
+
+    .sky-dial {
+      height: auto;
+    }
+
+    .sky img {
+      position: static;
+      margin: 0 auto var(--space-lg);
+      transform: none;
+    }
+
+    .dirs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 var(--space-lg);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .dirs li {
+      position: static;
+      align-items: flex-start;
+      width: auto;
+      padding: var(--space-3) 0;
+      text-align: left;
+      transform: none;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .pair {
+      --f: var(--vw);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .pair figcaption {
+      margin-inline: var(--axis);
+    }
+  }
+</style>

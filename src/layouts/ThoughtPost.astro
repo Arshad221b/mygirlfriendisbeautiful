@@ -4,9 +4,14 @@ interface Props {
   title: string;
   date: string;
   description: string;
+  /* Optional, for an essay that is about a place or carries its own
+     photographs: added to its structured data so search engines know
+     what it is about and which pictures belong to it. */
+  about?: Record<string, unknown>;
+  images?: { url: string; caption: string; width: number; height: number }[];
 }
 
-const { title, date, description } = Astro.props;
+const { title, date, description, about, images } = Astro.props;
 
 import Layout from './Layout.astro';
 import { relatedTo, posts } from '../lib/thoughts-data';
@@ -62,6 +67,10 @@ function formatDate(dateStr: string): string {
     "description": description,
     "datePublished": date,
     "url": articleUrl,
+    "mainEntityOfPage": articleUrl,
+    "inLanguage": "en",
+    ...(about ? { "about": about } : {}),
+    ...(images?.length ? { "image": images.map(i => ({ "@type": "ImageObject", "contentUrl": i.url, "caption": i.caption, "width": i.width, "height": i.height })) } : {}),
     "author": {
       "@type": "Person",
       "name": "Arshad Kazi",
