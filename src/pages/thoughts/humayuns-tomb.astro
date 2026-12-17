@@ -1,0 +1,454 @@
+---
+/* Humayun's Tomb: a visit, told with the photographs from it.
+
+   The photographs sit in rows across the frame, every one in a row the
+   same height, as in the Agra Fort essay. In the middle stands
+   Humayun's week, the colour he wore on each day, as seven swatches of
+   cloth, since the museum makes so much of it.
+
+   The pictures live in Cloudinary under site/thoughts/humayuns-tomb/NN
+   (see lib/media). The first is also named in full below, because the
+   Thoughts index and the shared card take an essay's first Cloudinary
+   address as its picture. */
+
+import ThoughtPost from '../../layouts/ThoughtPost.astro';
+import { img } from '../../lib/media';
+
+const COVER = 'https://res.cloudinary.com/dpq4fqlde/image/upload/site/thoughts/humayuns-tomb/07';
+
+type Photo = { w: number; h: number; cap: string; alt: string };
+const P: Record<string, Photo> = {
+  '07': { w: 2000, h: 1500, cap: 'The tomb from the lawn, with the moon still up, top left. The lower storey is only the plinth, a long row of arched cells, and there are more graves in those.', alt: 'Humayun’s Tomb in Delhi across a green lawn: a white marble dome over a red sandstone building on a long arcaded plinth, the moon in a clear blue sky' },
+  '09': { w: 1500, h: 2000, cap: 'The plinth from below, in the morning. People from the neighbourhood walk here and sit on these steps to talk, and a dog sleeps at the bottom of them.', alt: 'Older men sitting and standing on the steps of the plinth of Humayun’s Tomb, a dog asleep at the foot of the steps, the dome above against a pale sky' },
+  '08': { w: 1500, h: 2000, cap: 'The Barber’s Tomb (Nai ka Gumbad), the only other building inside the main garden. Red and grey stone, a dark dome, and pavilions on the corners with their blue tiles still on. One grave inside has 999 carved on it, the Hijri year, which is 1590–91.', alt: 'The Barber’s Tomb, a square red and grey sandstone tomb with a dark dome and blue-tiled corner pavilions, on a high stone platform reached by a flight of steps' },
+  '02': { w: 1500, h: 2000, cap: 'Through an arch of the West Gate. A narrow water channel runs straight at the tomb down the middle of the garden, and the green nets are where they were redoing the lawns.', alt: 'Humayun’s Tomb seen in morning haze through a dark pointed arch, a water channel leading up to it through a garden covered in green nets' },
+  '03': { w: 2000, h: 1500, cap: 'Up on the plinth, at a corner. The corners of the building are cut off, so each side gets a big arch with two smaller ones beside it. Look at the six-pointed stars over every arch.', alt: 'A corner of Humayun’s Tomb from the plinth: red sandstone with white marble borders, tall arched recesses, six-pointed stars above them and small domed pavilions on the roof' },
+  '05': { w: 1500, h: 2000, cap: 'A side room of the tomb, with graves of the family in it. The sun comes straight through the jali, stars and hexagons cut in stone, and lays the same pattern on the floor.', alt: 'Marble graves in a dim chamber of Humayun’s Tomb, the sun shining through a stone lattice window and throwing patterned light across the floor' },
+  '06': { w: 1500, h: 2000, cap: 'Another side room, three graves in a line facing a jali with a smaller arched jali set inside it. The walls are red up to the waist, then white, with painted medallions over the arches.', alt: 'Three white marble graves in a row in a side chamber of Humayun’s Tomb, in front of a large stone lattice window, red and white walls with painted medallions' },
+  '04': { w: 2000, h: 1500, cap: 'A ceiling in the complex: a star drawn in zig-zag lines, a ring of carved shells with bits of blue and red still in them, and a small painted flower in the middle.', alt: 'Looking straight up at a white plaster dome: a many-pointed star of zig-zag lines inside a ring of carved shell shapes, a painted rosette at the centre' },
+  '01': { w: 1500, h: 2000, cap: 'The West Gate, which is how you come in. Two six-pointed stars on the face of it, a balcony with a stone lattice over the door, and through the door, the tomb itself. The two men on the steps are the guards.', alt: 'The West Gate of the Humayun’s Tomb complex, grey stone with red sandstone borders and two white six-pointed stars, two guards sitting at the doorway, the tomb visible through it' },
+  '11': { w: 1500, h: 2000, cap: 'Isa Khan’s tomb, through the gate of its own enclosure. An octagon with a veranda of arches all round, and the small domes on the roof still covered in blue tiles. It’s about twenty years older than Humayun’s.', alt: 'The octagonal tomb of Isa Khan with a dark dome and blue tiled cupolas, seen through a pointed stone archway across a dirt courtyard' },
+  '10': { w: 2000, h: 1500, cap: 'A medallion on a ceiling at Isa Khan’s: a band of calligraphy round a field of flowers in red, blue and green, and a fringe of blue drops on the outside, all painted on plaster.', alt: 'A round painted plaster medallion on a white ceiling: red ground, a ring of white Arabic calligraphy, flowers inside, and blue drop shapes around the edge' },
+  '13': { w: 1500, h: 2000, cap: 'Inside the museum, which is mostly underground. Red sandstone walls, a marble post, and one patch of sun from somewhere above.', alt: 'A corridor in the Humayun’s Tomb museum with red sandstone walls, a white marble pillar and a patch of sunlight on the floor' },
+  '14': { w: 2000, h: 1500, cap: 'The six-pointed star, a full-size copy of one from the tomb with a lotus bud in the middle, and below it the same star in tile, carved stone, jali, glaze and plaster.', alt: 'A museum wall with a large white and grey six-pointed star holding a carved marble lotus, an information panel beside it and five small samples of star patterns below' },
+  '15': { w: 2000, h: 1500, cap: 'Humayun’s week: seven figures, one for each day, each dressed in the colour of its planet and holding it in his hand. Behind them, a big painted astrological chart.', alt: 'Seven small painted statues of Humayun in a glass case, dressed in yellow, white, red, blue, orange, green and black robes, in front of a large astrological chart' },
+  '16': { w: 2000, h: 1500, cap: 'A copy of Amir Khusrau’s Qiran-us-Sa’dain from 1605, open on a carved wooden stand, with a 19th century pen box next to it. Khusrau wrote the poem in the 1280s.', alt: 'An old Persian manuscript open on a carved wooden book stand in a glass case, a metal pen case beside it and museum labels below' },
+  '17': { w: 2000, h: 1500, cap: '“If there is a paradise on earth, it’s here, it’s here, it’s here.” Khusrau’s verse, inlaid in marble with carnelian, agate and Belgian black stone by Iqbal Ahmad of Agra, in 2020.', alt: 'A white marble panel with a Persian verse in black inlay inside a border of orange and green inlaid flowers, with its museum label beside it' },
+  '12': { w: 2000, h: 1500, cap: 'Iced coffee in layers, a shot of juice and some water, under the umbrellas of the cafe.', alt: 'A tall glass of layered iced coffee with a straw between a small shot of yellow juice and a glass of water on a wooden cafe table' },
+  '18': { w: 1500, h: 2000, cap: 'The cat, after he was done with me. Eyes closed, paws over the edge of the table, completely in charge.', alt: 'A brown striped tabby cat lying on a wooden cafe table with its eyes closed and its front paws hanging over the edge' },
+};
+
+const src = (n: string, w: number) => img(`/images/thoughts/humayuns-tomb/${n}.jpg`, w);
+const set = (n: string, ws = [600, 900, 1200, 1600]) => ws.map(w => `${src(n, w)} ${w}w`).join(', ');
+
+/* Each group is one row across the frame, every photograph in it the
+   same height: each takes a share of the width equal to its width over
+   its height. */
+const rows: Record<string, string[]> = {
+  plinth: ['09', '08'],
+  persia: ['02', '03'],
+  jali: ['05', '06', '04'],
+  west: ['01', '11'],
+  museum: ['13', '14'],
+  khusrau: ['16', '17'],
+  cafe: ['12', '18'],
+};
+const share = (row: string[]) => row.reduce((t, n) => t + P[n].w / P[n].h, 0);
+const sizes = (n: string, row: string[]) => `(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(row))}vw`;
+
+/* Humayun's week, as the museum sets it out: the planet of each day,
+   the colour he wore for it, and what the day was for. */
+const week = [
+  { day: 'Sunday', planet: 'Sun', colour: 'Yellow', what: 'Matters of the kingdom, and rewarding the nobles.', t: 'sun' },
+  { day: 'Monday', planet: 'Moon', colour: 'White', what: 'Music, and meeting old companions and friends.', t: 'moon' },
+  { day: 'Tuesday', planet: 'Mars', colour: 'Red', what: 'Affairs of the kingdom, and holding court of justice.', t: 'mars' },
+  { day: 'Wednesday', planet: 'Mercury', colour: 'Blue', what: 'Music, and meeting friends.', t: 'mercury' },
+  { day: 'Thursday', planet: 'Jupiter', colour: 'Violet', what: 'Meeting scholars, poets and religious men.', t: 'jupiter' },
+  { day: 'Friday', planet: 'Venus', colour: 'Green', what: 'The general assembly.', t: 'venus' },
+  { day: 'Saturday', planet: 'Saturn', colour: 'Black', what: 'Meeting scholars, poets and religious men.', t: 'saturn' },
+];
+
+/* For search engines: what the essay is about, and the photographs that
+   belong to it, with what each one shows. */
+const place = {
+  '@type': ['LandmarksOrHistoricalBuildings', 'TouristAttraction'],
+  name: 'Humayun’s Tomb',
+  alternateName: ['Maqbara-i-Humayun', 'Humayun ka Maqbara'],
+  description: 'The garden tomb of the Mughal emperor Humayun in Delhi, built from 1565 and paid for by his widow Bega Begum, the first garden tomb in India. A UNESCO World Heritage Site since 1993.',
+  address: { '@type': 'PostalAddress', addressLocality: 'New Delhi', addressRegion: 'Delhi', addressCountry: 'IN' },
+  geo: { '@type': 'GeoCoordinates', latitude: 28.5933, longitude: 77.2507 },
+};
+const images = Object.keys(P).map(n => ({ url: src(n, 2000), caption: P[n].alt, width: P[n].w, height: P[n].h }));
+---
+
+<ThoughtPost
+  title="Humayun’s Tomb, Delhi (16th century)"
+  date="2026-10-01"
+  description="Humayun's Tomb in Delhi: the Mughal necropolis, its Persian garden and double dome, jalis, Isa Khan's tomb, the museum, and a cat at the cafe."
+  tags={['humayuns tomb', 'delhi', 'mughal', 'humayun', 'akbar', 'isa khan', 'nizamuddin', 'jali', 'architecture', 'history', 'travel', 'museum']}
+  about={place}
+  images={images}
+>
+
+<div class="place">New Delhi, Delhi <span>28.593° N, 77.251° E</span></div>
+
+<figure class="ph bleed">
+  <img src={src('07', 1600)} srcset={set('07', [800, 1200, 1600, 2000])} sizes="100vw" width={P['07'].w} height={P['07'].h} alt={P['07'].alt} decoding="async" fetchpriority="high" />
+  <figcaption>{P['07'].cap}</figcaption>
+</figure>
+
+<p>This was my main attraction in Delhi. I was living very close to this place, so it was easy to get to, and it was kind of in my vibe zone.</p>
+
+<p>It is massive, the whole complex is around 27 hectares, and it is literally called the necropolis of the Mughals, because there are over 160 people buried here. Including, for some reason, a barber, who has his own tomb. (Interestingly, the local guide told me it was because only the barber was allowed to have a blade near the king, so he had to be the most trusted person around him, considering how brutal and untrustworthy the Mughal families used to be with each other when it came to power.)</p>
+
+<p>The tomb sits by the Yamuna, which doesn’t flow as close to it now as it used to. But the reason for all these 160+ graves is that just across from here is the dargah of Nizamuddin Auliya, a Sufi saint of the early 14th century. An interesting and really multi-talented man; he and his follower Amir Khusrau, poet, musician and scholar all at once, remind me of Renaissance artists tbh. Every king and every Mughal wanted to be buried near him, which is why there is an enormous number of qabrs here.</p>
+
+<div class="pair" style={`--s:${share(rows.plinth)}`}>
+  {rows.plinth.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.plinth)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>From Persia</h2>
+
+<p>Architecturally, Humayun, the man buried here, was actually a troubled king, but in reality he had a really acute eye for beauty. When he lost his kingdom to Sher Shah Suri in 1540, he was forced to live in exile in Persia. There, with his liking for fine arts and poetry, he started noticing Persian architecture: the charbagh (a garden cut into four by water channels), the symmetry, the jalis, the fountains, the octagonal plan around the dome, and the double dome, a low one inside and a tall one outside, which was new too! He also started experimenting, mixing Indian styles with Persian ones to create a unique combo, which we now just call Mughal architecture.</p>
+
+<p>He got Delhi back in 1555 and died a year later, falling down the stairs of his own library. The tomb was built after him, from 1565, paid for by his widow Bega Begum and designed by a Persian architect, Mirak Mirza Ghiyas, whose son finished it when he died. It was the first garden tomb in India.</p>
+
+<div class="pair" style={`--s:${share(rows.persia)}`}>
+  {rows.persia.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.persia)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>During my research, in one of the videos of this place, the guide says Humayun’s tomb and the Taj Mahal have only two differences: “colour and pillars”. That stayed with me (colour because it’s in red stone instead of white like the Taj, and pillars because it has no minarets, unlike the Taj). But actually it’s not entirely true. Humayun’s tomb was an inspiration for the Taj Mahal for sure, but it’s grand in its own way and has a lot of things that were built for the first time in India. It also doesn’t have the happiest history.</p>
+
+<p>I am a big sucker for jalis. They represent absolute craftsmanship in stone, and show how geometry dances with sunlight. Plus they give you enough privacy and enough light at the same time, while staying open to the air! The ones here are cut in six-pointed stars and hexagons, and in the side rooms, where the family graves are, the sun comes straight through them and lays the same pattern on the floor. I just don’t understand why modern architecture has forgotten they exist. Make jali great again! Please!</p>
+
+<div class="pair" style={`--s:${share(rows.jali)}`}>
+  {rows.jali.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.jali)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>Ohh, how can I forget the garden outside. It has many, many, many trees, and another tomb which I couldn’t recognize.</p>
+
+<h2>Through the West Gate</h2>
+
+<p>As you go in through the West Gate, you will notice that the path was made by breaking the outer wall, which was done by the British in 1857, when they came for the last Mughal emperor, Bahadur Shah Zafar, while he was still inside. He was arrested here and sent to Rangoon, where he died.</p>
+
+<p>But on the right you will also notice another tomb, which is architecturally really different from the main one. It’s Isa Khan’s, a noble at the court of Sher Shah Suri (the same Sher Shah who threw Humayun out), built around 1547, so it’s about twenty years older. It’s from the Lodi way of building, an octagon with a veranda of arches all round, and you can notice the actual Persian work here in the ceiling design, which has all the Persian inscriptions. The jali here is different too, and it has a different dome, with a unique looking white and blue colour to it (inside it has a red painted ceiling, which is really vibrant!). My heart sank when I saw such a beautiful monument getting neglected, with birds shitting all over the place.</p>
+
+<div class="pair" style={`--s:${share(rows.west)}`}>
+  {rows.west.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.west)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<figure class="ph solo">
+  <img src={src('10', 1200)} srcset={set('10')} sizes="(max-width: 600px) 100vw, 1000px" width={P['10'].w} height={P['10'].h} alt={P['10'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['10'].cap}</figcaption>
+</figure>
+
+<h2>The restoration, and the museum</h2>
+
+<p>Speaking of restoration, it was the first World Heritage site in India to be restored with private money, by the Aga Khan Trust for Culture along with the ASI. It was in ruins when the work started. They did the gardens first, from 1997, and then the tomb itself from 2007 to 2013, taking off the cement that had been put on it over the years and going back to lime. Today, with proper care and maintenance, it is one of the most visited places in Delhi, and I think the most important place people go to after the Taj Mahal. The entire restoration process is documented in the museum just outside the complex.</p>
+
+<p>I can’t praise it enough. The museum (opened in 2024, and mostly underground, so it doesn’t stick up next to the monuments) is absolutely gorgeous and has a lot of detailed information. All you need is a lot of energy to stand and read/see it all, as it took me around 3 hours just to roam the museum. Mind you, if you are someone like me, the tomb itself will take you around 3 hours of walking to actually see and observe everything. So basically my day was really just about walking; my legs were tired, but my brain was filled with all the right juices.</p>
+
+<div class="pair" style={`--s:${share(rows.museum)}`}>
+  {rows.museum.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.museum)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>Here you get to know Humayun. He’s not really shown as a great king, but as a man with many interests who had travelled a lot. He gathered many inspirations, including astronomy, and even the way he dressed: every day a new colour, after the planet that ruled that day (the same seven planets that give the days their names in Hindu astrology).</p>
+
+<figure class="week">
+  <ol>
+    {week.map(d => (
+      <li class={`w-${d.t}`}>
+        <span class="cloth" aria-hidden="true"></span>
+        <span class="day">{d.day}</span>
+        <span class="planet">{d.planet}, {d.colour.toLowerCase()}</span>
+        <span class="for">{d.what}</span>
+      </li>
+    ))}
+  </ol>
+  <figcaption>Humayun’s week, as the museum sets it out: the planet of each day, the colour he wore, and what the day was for.</figcaption>
+</figure>
+
+<figure class="ph solo">
+  <img src={src('15', 1200)} srcset={set('15')} sizes="(max-width: 600px) 100vw, 1000px" width={P['15'].w} height={P['15'].h} alt={P['15'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['15'].cap}</figcaption>
+</figure>
+
+<p>He had to leave his son behind when he went into exile. That son, born in 1542 in Umarkot, in the fort of a Hindu Rajput ruler who gave his parents shelter while they were on the run, left with his uncle in Kandahar as a baby, who grew up without his father and mother for most of his childhood, and who, unlike his father, dominated the Indian subcontinent and took the Mughal era to its peak, was none other than Akbar. The greatest king in South Asia of his time (and probably one of the richest in the world as well).</p>
+
+<div class="pair" style={`--s:${share(rows.khusrau)}`}>
+  {rows.khusrau.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.khusrau)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>The cafe</h2>
+
+<p>As I was coming to the end of my Humayun’s trip, I sat in the cafe just outside. A cat came to me out of nowhere; he needed some good strokes in that heat, I suppose, maybe a little love. He jumped up in front of me and just showed his royalty (really!? I thought, even the cats have royalty here?). It was a really sunny day (btw, you should always visit these monuments super early in the morning, like 6 AM when they open, to avoid the heat and the crowd).</p>
+
+<div class="pair" style={`--s:${share(rows.cafe)}`}>
+  {rows.cafe.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.cafe)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>It was time for lunch and to gather some thoughts. I opened my journal and my ink pen, something of a normal thing for me at this point. As I was writing down my thoughts, a gentleman came up and appreciated my handwriting and my habit of writing in a physical journal with an ink pen. (He also praised the journal itself, which is made of bamboo paper and hence slightly beige instead of fully white. Not fancy, but environmentally friendly, at least that’s what the brand says.)</p>
+
+<p>That little gesture from him reminded me why I was travelling to Delhi in the first place. It was to meet and interact with more people, to actually show my interest to the universe (so to speak), and to actually understand where I stand in it. Incidentally, I was writing this exact sentence in that journal when he approached me. See? Architecture and history go way beyond physical forms. They force people like me, who are rather reserved, to interact with the world and experience beauty on a really intimate, human level.</p>
+
+</ThoughtPost>
+
+<style>
+  /* ── Where it is ─────────────────────────────────────────────
+     A dateline under the title: the place, then its coordinates. */
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .place span {
+    color: var(--color-accent);
+  }
+
+  /* ── Photographs ─────────────────────────────────────────────
+     No frame, no shadow, no rounded corners: the photograph and, under
+     it, one plain line in the reading serif, flush left. */
+  .ph {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .ph img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--color-surface);
+  }
+
+  figcaption {
+    max-width: 34rem;
+    margin-top: var(--space-2);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--color-text-muted);
+  }
+
+  /* The opening photograph: the whole width of the window, cut to the
+     tomb and the moon above it. */
+  .ph.bleed {
+    width: var(--vw);
+    margin: var(--space-lg) 0 var(--space-2xl) calc(50% - var(--vw) / 2);
+  }
+
+  .ph.bleed img {
+    aspect-ratio: 16 / 9;
+    max-height: 88svh;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+
+  .ph.bleed figcaption {
+    margin-inline: var(--axis);
+  }
+
+  /* One photograph on its own, wider than the text, centred on it. */
+  .ph.solo {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1320px, calc(var(--row-h) * 1.8));
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  /* One height for every row on the page, so the photographs keep a
+     steady beat down it: a row is as wide as that height allows, up to
+     the frame. */
+  .pair,
+  .ph.solo {
+    --row-h: min(31rem, 62svh);
+  }
+
+  .pair {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1320px, calc(var(--row-h) * var(--s)));
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  .pair .ph {
+    flex: var(--r) 1 0;
+  }
+
+  /* ── The week ─────────────────────────────────────────────────
+     Seven lengths of cloth side by side, one for each day, in the
+     colour Humayun wore on it, with the day, its planet and its
+     business under each. */
+  .week {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1120px);
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  .week ol {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+  }
+
+  .week li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+  }
+
+  .cloth {
+    display: block;
+    aspect-ratio: 2 / 3;
+    margin-bottom: var(--space-2);
+    background: var(--tint);
+    box-shadow: inset 0 0 0 1px var(--color-border-light);
+  }
+
+  .w-sun { --tint: #d9a42a; }
+  .w-moon { --tint: #f1ece1; }
+  .w-mars { --tint: #b23b2c; }
+  .w-mercury { --tint: #34509a; }
+  .w-jupiter { --tint: #6a4a8c; }
+  .w-venus { --tint: #4c7448; }
+  .w-saturn { --tint: #1f1d1b; }
+
+  .day {
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    color: var(--color-text);
+  }
+
+  .planet {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .for {
+    font-family: var(--font-serif);
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--color-text-secondary);
+  }
+
+  .week figcaption {
+    margin-top: var(--space-4);
+  }
+
+  /* Narrower screens: the week as a list, a strip of cloth down the
+     left of each day. */
+  @media (max-width: 759px) {
+    .week ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--color-border-light);
+    }
+
+    .week li {
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      grid-template-areas: 'cloth day' 'cloth planet' 'cloth for';
+      gap: 0 var(--space-4);
+      padding: 0;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .cloth {
+      grid-area: cloth;
+      aspect-ratio: auto;
+      margin: 0;
+    }
+
+    .day {
+      grid-area: day;
+      padding-top: var(--space-3);
+    }
+
+    .planet {
+      grid-area: planet;
+    }
+
+    .for {
+      grid-area: for;
+      padding-bottom: var(--space-3);
+    }
+  }
+
+  /* Phones: every photograph the width of the screen, one under the
+     other, with its caption on the margin. */
+  @media (max-width: 600px) {
+    .pair {
+      --f: var(--vw);
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .ph.solo,
+    .week {
+      --f: var(--vw);
+    }
+
+    .pair figcaption,
+    .ph.solo figcaption,
+    .week figcaption,
+    .week ol {
+      margin-inline: var(--axis);
+    }
+  }
+</style>
