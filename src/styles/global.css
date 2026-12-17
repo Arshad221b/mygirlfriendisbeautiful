@@ -360,6 +360,12 @@ body {
   .margin-toc.ready {
     display: flex;
   }
+
+  /* Essays in Thoughts read straight through: no contents in the margin.
+     On smaller screens they keep the contents button. */
+  body:has(main > .blog-post.thought) .margin-toc.ready {
+    display: none;
+  }
 }
 
 .toc-title {
