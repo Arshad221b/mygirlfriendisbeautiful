@@ -1,0 +1,490 @@
+---
+/* Agra Fort: a visit, told with the photographs from it.
+
+   The photographs sit in rows across the frame, every one in a row the
+   same height. In the middle stands the fort's history as layers of
+   rock, the oldest at the bottom, each with what it left behind, since
+   that is how the essay reads the place.
+
+   The pictures live in Cloudinary under site/thoughts/agra-fort/NN (see
+   lib/media). The first is also named in full below, because the
+   Thoughts index and the shared card take an essay's first Cloudinary
+   address as its picture. */
+
+import ThoughtPost from '../../layouts/ThoughtPost.astro';
+import { img, widths } from '../../lib/media';
+
+const COVER = 'https://res.cloudinary.com/dpq4fqlde/image/upload/site/thoughts/agra-fort/21';
+
+type Photo = { w: number; h: number; cap: string; alt: string };
+const P: Record<string, Photo> = {
+  '21': { w: 2000, h: 1500, cap: 'The Amar Singh Gate from the bridge over the moat (dry now). Look at the line of slits along the top of the walls, for muskets and arrows, and the monkeys on the railing, who seem to live here.', alt: 'The red sandstone walls of Agra Fort at the Amar Singh Gate: two round bastions, crenellated walls and a bridge over the dry moat with visitors walking in' },
+  '20': { w: 2000, h: 1500, cap: 'Right after the gate, the path turns and climbs between two walls, so anyone attacking (elephants included) had to slow down. The bastion on the right still has some of its blue and yellow glazed tiles.', alt: 'The ramp inside the Amar Singh Gate of Agra Fort, between high red walls, with palms and a bastion still carrying blue and yellow tile work' },
+  '02': { w: 2000, h: 1500, cap: 'The Jahangiri Mahal gate from right under it. White marble set into red sandstone: the arches, the six-pointed stars, and the honeycomb pattern inside the vault. The two balconies on top sit on stone brackets cut like wood.', alt: 'Looking up at the gateway of the Jahangiri Mahal in Agra Fort: red sandstone inlaid with white marble lines, arches and six-pointed stars under a geometric vault' },
+  '01': { w: 1500, h: 2000, cap: 'Jahangir’s Hauz, about 5 feet high and 8 across, from one block of stone. The Persian inscription is on the rim, top right.', alt: 'Jahangir’s Hauz, a huge stone bowl with a Persian inscription on the rim, behind an iron railing in front of the Jahangiri Mahal, with its sign in Hindi and English' },
+  '05': { w: 1500, h: 2000, cap: 'The Jahangiri Mahal courtyard: stone beams resting on brackets, with a lotus bud hanging under each one. The thin slabs of the eaves on top are held up by even more brackets.', alt: 'Carved red sandstone brackets, beams and hanging lotus buds along a courtyard of the Jahangiri Mahal' },
+  '06': { w: 1500, h: 2000, cap: 'Closer. The brackets curl like snakes, every flat face is carved with a pattern, and nothing here is wood.', alt: 'Close view of serpentine red sandstone brackets with hanging lotus buds, every surface carved with patterns, in the Jahangiri Mahal' },
+  '03': { w: 2000, h: 1500, cap: 'A ceiling of ribs radiating from a lotus, each rib carved in a herringbone pattern, red stone and pale plaster alternating like the spokes of a wheel.', alt: 'A domed ceiling in the Jahangiri Mahal: red stone ribs carved in zig-zags radiating from a lotus in the centre' },
+  '04': { w: 1500, h: 2000, cap: 'The corner of the same room. Tiers of carved brackets and rows of little stone buds fill it in, so a square room can carry a round ceiling.', alt: 'The corner below a domed ceiling in the Jahangiri Mahal, filled with tiers of small carved brackets and rows of stone buds along the arches' },
+  '11': { w: 2000, h: 1500, cap: 'Stucco stars cut into a white vault, and in the middle a painted medallion of tiny stars in blue, red and gold.', alt: 'A white stucco ceiling of interlocking stars with a painted blue medallion at its centre' },
+  '07': { w: 2000, h: 1500, cap: 'An upper room, its walls full of small arched niches that once held lamps and vessels. Bits of painted flowers are still there on the borders.', alt: 'An upper room with walls of small arched niches around a window, traces of paint on the plaster' },
+  '08': { w: 2000, h: 1500, cap: 'A courtyard face: one big pointed arch with three smaller openings inside it, and along the top a row of carved panels with vases and flowers.', alt: 'A two-storey red sandstone facade with a large pointed arch in the middle and carved arched panels on either side' },
+  '09': { w: 1500, h: 2000, cap: 'Every arch here is framed in pale stone with a cusped edge, and the bands between them are carved all over like lattice.', alt: 'The corner of a red sandstone building in Agra Fort, its arched panels outlined in white stone under a carved parapet' },
+  '10': { w: 2000, h: 1500, cap: 'The Akbari Mahal, now mostly brick. On the right, the stone brackets still stick out of the wall, holding up nothing.', alt: 'A roofless courtyard of the ruined Akbari Mahal, bare brick walls with empty doorways and stone brackets' },
+  '16': { w: 2000, h: 1500, cap: 'Flowers and vines inlaid in coloured stone, niches shaped like vases, and a fountain basin sunk into the floor with ripples carved into it.', alt: 'A white marble chamber with inlaid flowers and vines in coloured stone, niches in the walls and a carved fountain basin sunk in the floor' },
+  '14': { w: 1500, h: 2000, cap: 'The Khas Mahal. The ceiling is painted with flowers in gold and blue, and the alcove is covered in carved plaster in the same honeycomb as the gates.', alt: 'A white marble hall of the Khas Mahal with a painted ceiling and a deep arched alcove leading to a doorway' },
+  '19': { w: 2000, h: 1500, cap: 'The throne alcove of the Diwan-i-Am: three cusped arches on inlaid columns, flowers in pietra dura all over, and a pigeon on the left capital, unbothered.', alt: 'The marble throne alcove in the Diwan-i-Am of Agra Fort: three cusped arches on inlaid pillars under a large scalloped arch' },
+  '18': { w: 1500, h: 2000, cap: 'A long gallery of plastered columns, each heavy curled bracket ending in a stone bud, with yellow painted doors behind.', alt: 'A long gallery of white plastered pillars and scrolled brackets along a courtyard, with yellow painted doors' },
+  '17': { w: 2000, h: 1500, cap: 'The Musamman Burj, where Shah Jahan spent his last years. Inlaid columns, a marble lattice on the right, and a sign asking you to keep away from the railing.', alt: 'The white marble pavilion of the Musamman Burj in Agra Fort, inlaid pillars behind a railing, a marble lattice to the side, the sun overhead' },
+  '15': { w: 2000, h: 1500, cap: 'Scalloped marble arches, and the dome on top of the tower behind them. The yellow patches are lichen on the old roofs.', alt: 'Scalloped marble arches with carved panels, looking out at a small domed pavilion on the river side of Agra Fort' },
+  '13': { w: 2000, h: 1500, cap: 'The Taj Mahal from the fort, about 2.5 km down the Yamuna, inside a cusped arch. This is more or less what Shah Jahan saw.', alt: 'The Taj Mahal far away in haze across the Yamuna, framed by a scalloped marble arch of Agra Fort' },
+  '12': { w: 1500, h: 2000, cap: 'The so-called Gates of Somnath: deodar, covered in six-pointed stars, inside a frame of hexagons. A few of the stars are clearly newer wood, patched in later.', alt: 'A pair of tall old wooden gates covered in six-pointed stars inside a carved wooden frame, standing in a whitewashed room of Agra Fort' },
+};
+
+const src = (n: string, w: number) => img(`/images/thoughts/agra-fort/${n}.jpg`, w);
+const set = (n: string, ws = [600, 900, 1200, 1600]) => ws.map(w => `${src(n, w)} ${w}w`).join(', ');
+
+/* Each group is one row across the frame, every photograph in it the
+   same height: each takes a share of the width equal to its width over
+   its height. */
+const rows: Record<string, string[]> = {
+  akbar: ['02', '01'],
+  carved: ['05', '06'],
+  ceilings: ['03', '04', '11'],
+  rooms: ['07', '08'],
+  ruins: ['09', '10'],
+  marble: ['16', '14'],
+  durbar: ['19', '18'],
+  burj: ['17', '15'],
+};
+const share = (row: string[]) => row.reduce((t, n) => t + P[n].w / P[n].h, 0);
+const sizes = (n: string, row: string[]) => `(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(row))}vw`;
+
+/* The fort as layers of rock, newest on top. `t` is the stone each age
+   mostly left behind, used to tint its band. */
+const layers = [
+  { when: 'Today', who: 'ASI and the Army', what: 'A World Heritage Site since 1983. Much of the north side is still with the Indian Army and closed.', t: 'paper' },
+  { when: '1803 – 1947', who: 'The British', what: 'Took it from the Marathas in 1803. Barracks, an arsenal, and the Somnath gates (1842).', t: 'slate' },
+  { when: '18th century', who: 'Jats and Marathas', what: 'Held it in turns as the Mughals got weaker.', t: 'ochre' },
+  { when: '1658 – 1666', who: 'Aurangzeb', what: 'Kept his father Shah Jahan here as a prisoner until he died.', t: 'ash' },
+  { when: '1628 – 1658', who: 'Shah Jahan', what: 'White marble: the Khas Mahal, the Musamman Burj, the Diwan-i-Khas, the Moti Masjid, and the Diwan-i-Am.', t: 'marble' },
+  { when: '1605 – 1627', who: 'Jahangir', what: 'Lived here. The stone tub carries his name (1610–11).', t: 'rose' },
+  { when: '1565 – 1573', who: 'Akbar', what: 'Red sandstone: the walls, the gates, the Jahangiri Mahal, and 500 buildings by Abul Fazl’s count.', t: 'red' },
+  { when: 'Before 1565', who: 'Lodis, Babur, Humayun', what: 'Badalgarh, a brick fort. The Mughals took it in 1526, after Panipat.', t: 'brick' },
+];
+
+/* For search engines: what the essay is about, and the photographs that
+   belong to it, with what each one shows. */
+const place = {
+  '@type': ['LandmarksOrHistoricalBuildings', 'TouristAttraction'],
+  name: 'Agra Fort',
+  alternateName: ['Red Fort of Agra', 'Qila-i-Akbari'],
+  description: 'A Mughal fort on the Yamuna in Agra, built in red sandstone by Akbar from 1565 and rebuilt in white marble in parts by Shah Jahan. A UNESCO World Heritage Site since 1983.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Agra', addressRegion: 'Uttar Pradesh', addressCountry: 'IN' },
+  geo: { '@type': 'GeoCoordinates', latitude: 27.1795, longitude: 78.0211 },
+};
+const images = Object.keys(P).map(n => ({ url: src(n, 2000), caption: P[n].alt, width: P[n].w, height: P[n].h }));
+---
+
+<ThoughtPost
+  title="Agra Fort, Agra (16th century)"
+  date="2026-10-08"
+  description="Agra Fort: Akbar's red sandstone walls, Jahangir's stone tub, Shah Jahan's marble rooms and the Taj in the haze, layer by layer, like rock."
+  tags={['agra fort', 'agra', 'mughal', 'akbar', 'shah jahan', 'jahangiri mahal', 'architecture', 'history', 'travel', 'uttar pradesh', 'pietra dura']}
+  about={place}
+  images={images}
+>
+
+<div class="place">Agra, Uttar Pradesh <span>27.180° N, 78.021° E</span></div>
+
+<figure class="ph bleed">
+  <img src={src('21', 1600)} srcset={set('21', [800, 1200, 1600, 2000])} sizes="100vw" width={P['21'].w} height={P['21'].h} alt={P['21'].alt} decoding="async" fetchpriority="high" />
+  <figcaption>{P['21'].cap}</figcaption>
+</figure>
+
+<p>Arguably the boldest walls I’ve seen in any fort. Probably the reason it was considered impregnable. It is the Red Fort of Agra, and I found it much more interesting than the Red Fort itself for its variety of architectural features.</p>
+
+<p>The walls are about 70 feet high and run for around 2.5 km, in a rough half circle along the Yamuna. There are actually two of them, an outer one and a taller inner one, with a moat in front that was once filled from the river. You go in through the Amar Singh Gate, and right after it the path turns and climbs between the walls, so anyone attacking would have had to slow down exactly where the defenders wanted them. The bastion there still has some of its blue and yellow tile work left.</p>
+
+<figure class="ph solo">
+  <img src={src('20', 1200)} srcset={set('20')} sizes="(max-width: 600px) 100vw, 1000px" width={P['20'].w} height={P['20'].h} alt={P['20'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['20'].cap}</figcaption>
+</figure>
+
+<p>From Akbar’s iconic red stone–marble contrast inlay to white marble Persian pietra dura. From Hindu Gujarati-Rajput styled, hyper-detailed red stone carvings to extremely bold looking walls that make you think about the weight of the stone they are built with. It has everything!</p>
+
+<h2>Akbar’s red stone</h2>
+
+<p>Akbar started building it in 1565, on the site of an older brick fort called Badalgarh that the Lodi sultans had held, and it took around eight years. It’s all red sandstone from the quarries of Rajasthan. Abul Fazl, Akbar’s court historian, wrote that there were 500 buildings inside, in the styles of Bengal and Gujarat. Most of them don’t exist anymore, because Shah Jahan later pulled many of them down to make room for his marble ones.</p>
+
+<p>The biggest one that survives is the Jahangiri Mahal. It was built in Akbar’s time, most likely for the women of his household, and only later named after Jahangir. Its main gate is the best example of that red and white look: white marble set into the red stone in lines, arches and six-pointed stars. The stars show up all over Akbar’s buildings (and on Humayun’s Tomb too), and here they’re just a geometric pattern, nothing to do with the Star of David.</p>
+
+<div class="pair" style={`--s:${share(rows.akbar)}`}>
+  {rows.akbar.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.akbar)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>In front of it sits a huge stone bowl called Jahangir’s Hauz, about 5 feet high and 8 feet across, cut from a single block of stone. There’s a Persian inscription around the rim, and it’s dated to around 1610–11. The sign calls it his bath tub, though some say it was for rose water. Either way, it’s one piece of stone, and someone had to move it here.</p>
+
+<h2>Inside the Jahangiri Mahal</h2>
+
+<p>Inside, it doesn’t feel Mughal at all, at least not the way you’d expect. The courtyards are lined with heavy stone brackets and beams, carved as if they were made of wood, with lotus buds hanging off them. This is the Gujarati and Rajput way of building, flat beams resting on brackets instead of arches, and every inch of it is carved so finely that you forget it’s stone.</p>
+
+<div class="pair" style={`--s:${share(rows.carved)}`}>
+  {rows.carved.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.carved)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>Even the ceilings are worth looking up for. One room has a ceiling like a sunburst, red stone ribs with zig-zag carving coming out of a lotus in the middle, and the corners under it are filled with tiers of small carved brackets, which is how they turned a square room into a round ceiling. Another has a stucco pattern of interlocking stars with a small painted medallion in the centre, still blue after more than four centuries.</p>
+
+<div class="pair" style={`--s:${share(rows.ceilings)}`}>
+  {rows.ceilings.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.ceilings)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>Most of the rooms were once plastered and painted, and the paint has mostly come off now. In some of them you can still see whole walls of small arched niches (for lamps, flasks and such) with traces of colour left around them.</p>
+
+<div class="pair" style={`--s:${share(rows.rooms)}`}>
+  {rows.rooms.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.rooms)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>Right next to it is what’s left of the Akbari Mahal, Akbar’s own palace, which is now mostly bare brick. With the plaster and the stone gone, you can see how these buildings were actually put together underneath.</p>
+
+<div class="pair" style={`--s:${share(rows.ruins)}`}>
+  {rows.ruins.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.ruins)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2>Layers</h2>
+
+<p>Obviously, with this great fort comes great history. Almost every major (sultan) Mughal emperor lived here at some point, which is why it has been built and moulded many times (with different architectural styles). What a treat for the eyes to see that combined history locked inside these stones! (Almost like layers of sediment, each era with its own stratum!)</p>
+
+<figure class="strata">
+  <ol>
+    {layers.map(l => (
+      <li class={`s-${l.t}`}>
+        <span class="when">{l.when}</span>
+        <span class="who">{l.who}</span>
+        <span class="what">{l.what}</span>
+      </li>
+    ))}
+  </ol>
+  <figcaption>Read it like rock: the oldest layer at the bottom, the newest on top.</figcaption>
+</figure>
+
+<h2>Shah Jahan’s marble</h2>
+
+<p>Shah Jahan’s layer is the easiest one to spot, because it’s white. He rebuilt the part of the fort facing the river in white marble: the Khas Mahal, the Musamman Burj, the Diwan-i-Khas and the Moti Masjid. The marble is inlaid with pietra dura (parchin kari here), where semi-precious stones are cut and fitted into the marble to make flowers and vines. It’s the same work you see on the Taj, just much closer, and some rooms even have a carved fountain sunk into the floor.</p>
+
+<div class="pair" style={`--s:${share(rows.marble)}`}>
+  {rows.marble.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.marble)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>The Diwan-i-Am, the hall of public audience, is his too. It’s a big open hall of plastered columns, and in its back wall there’s a marble alcove with three cusped arches, all inlaid, where the emperor sat above everyone else.</p>
+
+<div class="pair" style={`--s:${share(rows.durbar)}`}>
+  {rows.durbar.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.durbar)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>The Musamman Burj is an octagonal tower on the river side, said to have been built for Mumtaz Mahal, and it’s where Shah Jahan spent the end of his life. Aurangzeb took the throne in 1658 and kept his father in the fort until he died in 1666. From here he could look down the Yamuna at the Taj Mahal, where his wife was buried. On a hazy day like when I went, it’s just a faint shape through the arch, but it’s there.</p>
+
+<div class="pair" style={`--s:${share(rows.burj)}`}>
+  {rows.burj.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.burj)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<figure class="ph solo">
+  <img src={src('13', 1200)} srcset={set('13')} sizes="(max-width: 600px) 100vw, 1000px" width={P['13'].w} height={P['13'].h} alt={P['13'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['13'].cap}</figcaption>
+</figure>
+
+<h2>The gates that aren’t from Somnath</h2>
+
+<p>In one of the rooms stands a pair of huge old wooden gates covered in six-pointed stars. These are the so-called Gates of Somnath. In 1842, at the end of the war in Afghanistan, Lord Ellenborough had them taken from Mahmud of Ghazni’s tomb and brought back to India, announcing that they were the sandalwood gates Mahmud had taken from the Somnath temple in 1025. When they got here, they turned out to be deodar wood and not Indian in design at all, so they never went to Somnath, and they’ve been sitting in Agra Fort ever since.</p>
+
+<figure class="ph upright">
+  <img src={src('12', 900)} srcset={set('12', [500, 700, 900, 1200])} sizes="(max-width: 600px) 100vw, 30rem" width={P['12'].w} height={P['12'].h} alt={P['12'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['12'].cap}</figcaption>
+</figure>
+
+<h2>Leaving</h2>
+
+<p>I ended my Delhi trip here at this monument. It felt like a really good place to be fascinated and end the fascination at the same time. Because as I flew to a modern city, a sense of unbearable boredom came over me. Stacks of squares arranged in a very boring way. Every Indian city and every building look almost exactly the same. “Modern” is what we call buildings with plain glass walls (duh!). There are many financial-cultural-social reasons/arguments to be made about why our architectural or artistic sense about our buildings has changed in modern times. But even then, it’s just paradoxical to see how little we value imagination and craftsmanship.</p>
+
+<p>With the amount of sensory stimulation I’ve had in the past couple of days, with these monuments, with their cultural heritage, with their food, with magical cities like Old Delhi (Dilli), Agra and Fatehpur Sikri, my brain already feels so full with all the right juices. Something modern cities fail to stimulate as I take this cab from the airport to my multi-storied apartment.</p>
+
+</ThoughtPost>
+
+<style>
+  /* ── Where it is ─────────────────────────────────────────────
+     A dateline under the title: the place, then its coordinates. */
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .place span {
+    color: var(--color-accent);
+  }
+
+  /* ── Photographs ─────────────────────────────────────────────
+     No frame, no shadow, no rounded corners: the photograph and, under
+     it, one plain line in the reading serif, flush left. */
+  .ph {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .ph img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--color-surface);
+  }
+
+  figcaption {
+    max-width: 34rem;
+    margin-top: var(--space-2);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--color-text-muted);
+  }
+
+  /* The opening photograph: the whole width of the window, cut to the
+     walls and the bridge, with a strip of the sky. */
+  .ph.bleed {
+    width: var(--vw);
+    margin: var(--space-lg) 0 var(--space-2xl) calc(50% - var(--vw) / 2);
+  }
+
+  .ph.bleed img {
+    aspect-ratio: 16 / 9;
+    max-height: 88svh;
+    object-fit: cover;
+    object-position: center 85%;
+  }
+
+  .ph.bleed figcaption {
+    margin-inline: var(--axis);
+  }
+
+  /* One photograph on its own, wider than the text, centred on it. */
+  .ph.solo {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1320px, calc(var(--row-h) * 1.8));
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  /* A tall one, no wider than the text. */
+  .ph.upright {
+    max-width: 30rem;
+    margin: var(--space-2xl) auto;
+  }
+
+  /* A row across the frame: every photograph in it the same height, the
+     gaps between them all the same. */
+  /* One height for every row on the page, so the photographs keep a
+     steady beat down it: a row is as wide as that height allows, up to
+     the frame. */
+  .pair,
+  .ph.solo {
+    --row-h: min(31rem, 62svh);
+  }
+
+  .pair {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1320px, calc(var(--row-h) * var(--s)));
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  .pair .ph {
+    flex: var(--r) 1 0;
+  }
+
+  /* ── The layers ───────────────────────────────────────────────
+     The fort's owners stacked like rock, newest on top, each band
+     tinted with the stone or the colour it left behind. */
+  .strata {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1000px);
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-3xl) calc(50% - var(--f) / 2);
+  }
+
+  .strata ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .strata li {
+    display: grid;
+    grid-template-columns: 3rem 9rem 13rem minmax(0, 1fr);
+    grid-template-areas: 'core when who what';
+    gap: var(--space-5);
+    align-items: baseline;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  /* The core: one solid column of rock, a band of colour for each age,
+     as thick as its row. */
+  .strata li::before {
+    content: '';
+    grid-area: core;
+    align-self: stretch;
+    background: var(--tint);
+  }
+
+  .strata li > span {
+    padding-block: var(--space-4);
+  }
+
+  .s-paper { --tint: #8e9670; }
+  .s-slate { --tint: #6f7884; }
+  .s-ochre { --tint: #c79a45; }
+  .s-ash { --tint: #a59d92; }
+  .s-marble { --tint: #ece6da; }
+  .s-rose { --tint: #d08a72; }
+  .s-red { --tint: #b04a31; }
+  .s-brick { --tint: #6f3a29; }
+
+  /* Akbar's layer is the thickest: most of what stands is his. */
+  .strata li.s-red > span {
+    padding-block: var(--space-8);
+  }
+
+  .when {
+    grid-area: when;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .who {
+    grid-area: who;
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    color: var(--color-text);
+  }
+
+  .what {
+    grid-area: what;
+    font-family: var(--font-serif);
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--color-text-secondary);
+  }
+
+  .strata figcaption {
+    margin-top: var(--space-3);
+  }
+
+  @media (max-width: 759px) {
+    .strata li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      grid-template-areas: 'core when' 'core who' 'core what';
+      gap: 0 var(--space-4);
+    }
+
+    .strata li > span {
+      padding-block: 0;
+    }
+
+    .strata li .when {
+      padding-top: var(--space-3);
+    }
+
+    .strata li .what {
+      padding-bottom: var(--space-3);
+    }
+
+    .strata li.s-red > span {
+      padding-block: 0;
+    }
+
+    .strata li.s-red .when {
+      padding-top: var(--space-6);
+    }
+
+    .strata li.s-red .what {
+      padding-bottom: var(--space-6);
+    }
+  }
+
+  /* Phones: every photograph the width of the screen, one under the
+     other, with its caption on the margin. */
+  @media (max-width: 600px) {
+    .pair {
+      --f: var(--vw);
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .ph.solo,
+    .strata {
+      --f: var(--vw);
+    }
+
+    .pair figcaption,
+    .ph.solo figcaption,
+    .strata figcaption {
+      margin-inline: var(--axis);
+    }
+  }
+</style>

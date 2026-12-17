@@ -39,7 +39,11 @@ const totalWords = posts.reduce((sum, p) => sum + p.words, 0);
 /* The essay's own first words, as a pull quote: the first sentence long
    enough to say something, cut gently if it runs on. */
 function opening(text: string): string {
-  const sentences = text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g) ?? [text];
+  // A travel essay opens with a dateline (place, then coordinates): the
+  // first words are the ones after it. A dot between digits is a decimal
+  // point, not the end of a sentence.
+  const body = text.replace(/\s+/g, ' ').replace(/^.{0,80}?\d+(?:\.\d+)?° [NS],? \d+(?:\.\d+)?° [EW]\s*/, '');
+  const sentences = body.match(/(?:[^.!?]|\.(?=\d))+[.!?]+/g) ?? [body];
   const s = (sentences.find(x => x.trim().length > 50) ?? sentences[0] ?? '').trim();
   return s.length > 170 ? s.slice(0, 165).replace(/\s+\S*$/, '') + '…' : s;
 }
