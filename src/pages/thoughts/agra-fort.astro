@@ -35,9 +35,9 @@ const P: Record<string, Photo> = {
   '14': { w: 1500, h: 2000, cap: 'The Khas Mahal. The ceiling is painted with flowers in gold and blue, and the alcove is covered in carved plaster in the same honeycomb as the gates.', alt: 'A white marble hall of the Khas Mahal with a painted ceiling and a deep arched alcove leading to a doorway' },
   '19': { w: 2000, h: 1500, cap: 'The throne alcove of the Diwan-i-Am: three cusped arches on inlaid columns, flowers in pietra dura all over, and a pigeon on the left capital, unbothered.', alt: 'The marble throne alcove in the Diwan-i-Am of Agra Fort: three cusped arches on inlaid pillars under a large scalloped arch' },
   '18': { w: 1500, h: 2000, cap: 'A long gallery of plastered columns, each heavy curled bracket ending in a stone bud, with yellow painted doors behind.', alt: 'A long gallery of white plastered pillars and scrolled brackets along a courtyard, with yellow painted doors' },
-  '17': { w: 2000, h: 1500, cap: 'The Musamman Burj, where Shah Jahan spent his last years. Inlaid columns, a marble lattice on the right, and a sign asking you to keep away from the railing.', alt: 'The white marble pavilion of the Musamman Burj in Agra Fort, inlaid pillars behind a railing, a marble lattice to the side, the sun overhead' },
+  '17': { w: 2000, h: 1500, cap: 'The Musamman Burj, where Shah Jahan spent his last years as a prisoner. Inlaid columns, a marble lattice on the right, and a sign asking you to keep away from the railing.', alt: 'The white marble pavilion of the Musamman Burj in Agra Fort, inlaid pillars behind a railing, a marble lattice to the side, the sun overhead' },
   '15': { w: 2000, h: 1500, cap: 'Scalloped marble arches, and the dome on top of the tower behind them. The yellow patches are lichen on the old roofs.', alt: 'Scalloped marble arches with carved panels, looking out at a small domed pavilion on the river side of Agra Fort' },
-  '13': { w: 2000, h: 1500, cap: 'The Taj Mahal from the fort, about 2.5 km down the Yamuna, inside a cusped arch. This is more or less what Shah Jahan saw.', alt: 'The Taj Mahal far away in haze across the Yamuna, framed by a scalloped marble arch of Agra Fort' },
+  '13': { w: 2000, h: 1500, cap: 'The Taj Mahal from the fort, about 2.5 km down the Yamuna, inside a cusped arch. More or less what Shah Jahan looked at for eight years, missing Mumtaz.', alt: 'The Taj Mahal far away in haze across the Yamuna, framed by a scalloped marble arch of Agra Fort' },
   '12': { w: 1500, h: 2000, cap: 'The so-called Gates of Somnath: deodar, covered in six-pointed stars, inside a frame of hexagons. A few of the stars are clearly newer wood, patched in later.', alt: 'A pair of tall old wooden gates covered in six-pointed stars inside a carved wooden frame, standing in a whitewashed room of Agra Fort' },
 };
 
@@ -66,7 +66,7 @@ const layers = [
   { when: 'Today', who: 'ASI and the Army', what: 'A World Heritage Site since 1983. Much of the north side is still with the Indian Army and closed.', t: 'paper' },
   { when: '1803 – 1947', who: 'The British', what: 'Took it from the Marathas in 1803. Barracks, an arsenal, and the Somnath gates (1842).', t: 'slate' },
   { when: '18th century', who: 'Jats and Marathas', what: 'Held it in turns as the Mughals got weaker.', t: 'ochre' },
-  { when: '1658 – 1666', who: 'Aurangzeb', what: 'Kept his father Shah Jahan here as a prisoner until he died.', t: 'ash' },
+  { when: '1658 – 1666', who: 'Aurangzeb', what: 'Locked his father Shah Jahan up here. He died in 1666, they say looking at the Taj.', t: 'ash' },
   { when: '1628 – 1658', who: 'Shah Jahan', what: 'White marble: the Khas Mahal, the Musamman Burj, the Diwan-i-Khas, the Moti Masjid, and the Diwan-i-Am.', t: 'marble' },
   { when: '1605 – 1627', who: 'Jahangir', what: 'Lived here. The stone tub carries his name (1610–11).', t: 'rose' },
   { when: '1565 – 1573', who: 'Akbar', what: 'Red sandstone: the walls, the gates, the Jahangiri Mahal, and 500 buildings by Abul Fazl’s count.', t: 'red' },
@@ -217,7 +217,9 @@ const images = Object.keys(P).map(n => ({ url: src(n, 2000), caption: P[n].alt, 
   ))}
 </div>
 
-<p>The Musamman Burj is an octagonal tower on the river side, said to have been built for Mumtaz Mahal, and it’s where Shah Jahan spent the end of his life. Aurangzeb took the throne in 1658 and kept his father in the fort until he died in 1666. From here he could look down the Yamuna at the Taj Mahal, where his wife was buried. On a hazy day like when I went, it’s just a faint shape through the arch, but it’s there.</p>
+<p>The Musamman Burj is an octagonal tower on the river side, said to have been built for Mumtaz Mahal, and it’s also where the saddest part of this fort’s story happens. In 1658 Shah Jahan fell ill, his sons fought over the throne, and Aurangzeb won. He locked his own father up in the fort, and Shah Jahan lived here as a prisoner for eight years, with his daughter Jahanara looking after him.</p>
+
+<p>From this tower he could see the Taj Mahal down the Yamuna, the tomb he had built for Mumtaz. They say he spent his last years sitting here, missing her and staring at it, and that he died in 1666 looking at the Taj. Then he was buried there, next to her. On a hazy day like when I went, it’s just a faint shape through the arch, but it’s there, and you can’t help imagining him looking at it.</p>
 
 <div class="pair" style={`--s:${share(rows.burj)}`}>
   {rows.burj.map(n => (
