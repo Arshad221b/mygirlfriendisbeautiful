@@ -1,0 +1,241 @@
+---
+/* Narsobachi Wadi: a morning on the ghat, told with the photographs from
+   it. The photographs sit in rows across the frame, every one in a row
+   the same height, as in the Agra Fort essay.
+
+   The pictures live in Cloudinary under site/thoughts/narsobachi-wadi/NN
+   (see lib/media). The first is also named in full below, because the
+   Thoughts index and the shared card take an essay's first Cloudinary
+   address as its picture.
+
+   The addresses carry a version: some were asked for before the pictures
+   were uploaded, and Cloudinary's servers remember that they were missing. */
+
+import ThoughtPost from '../../layouts/ThoughtPost.astro';
+
+const COVER = 'https://res.cloudinary.com/dpq4fqlde/image/upload/v1797931045/site/thoughts/narsobachi-wadi/01';
+const CLOUD = 'https://res.cloudinary.com/dpq4fqlde/image/upload';
+const VERSION = 'v1797931045';
+
+type Photo = { w: number; h: number; cap: string; alt: string };
+const P: Record<string, Photo> = {
+  '01': { w: 2000, h: 1500, cap: 'The ghat in the first light, with the temple at the end of it and the boats tied up along the edge.', alt: 'The stone ghat at Narsobachi Wadi in early morning light: long basalt steps on the left, the temple hall with an orange flag in the middle, two painted boats on the Krishna on the right' },
+  '09': { w: 1500, h: 2000, cap: 'The mandap going up behind the gate, bamboo and pink cloth, and a dog keeping watch.', alt: 'The riverside temple at Narsobachi Wadi seen past a closed gate, with bamboo scaffolding and pink cloth going up, a person looking on and a brown dog' },
+  '04': { w: 2000, h: 1500, cap: 'Inside, under the big steel roof: marigolds strung across, the stage ready, and people already sitting down to pray.', alt: 'The open hall of the temple at Narsobachi Wadi under a curved steel roof, with a marigold garland, a stage with a red curtain, painted pillars and devotees sitting on the floor' },
+  '03': { w: 2000, h: 1500, cap: 'Two small Shiva shrines, with Om Namah Shivaya cut into every steel gate. The sign asks you not to light incense, camphor or lamps here.', alt: 'Two low stone shrines with small stepped spires and open steel gates reading Om Namah Shivaya, a flower-covered Shiva linga inside one of them' },
+  '07': { w: 2000, h: 1500, cap: 'The sign on the blue blocks says it’s dangerous to swim beyond them. Four heads, well beyond them.', alt: 'Swimmers far out in the Krishna at sunrise, and a person standing on a floating blue platform beside a warning sign in Marathi' },
+  '06': { w: 2000, h: 1500, cap: 'The protected area for the dubki, right below the temple.', alt: 'Bathers in the Krishna beside a floating blue enclosure, with people gathered on the ghat below the dark steel and stone temple' },
+  '05': { w: 1500, h: 2000, cap: 'The two boats, from the gallery of the temple.', alt: 'Looking down from the temple at two painted boats and bathers on the edge of the ghat, the river and far bank in morning haze' },
+  '02': { w: 1500, h: 2000, cap: 'Steps down to the river, still wet.', alt: 'Wet basalt steps leading down to the Krishna between the temple pillars and a steel staircase, in golden light' },
+  '08': { w: 2000, h: 1500, cap: 'The river, barely moving.', alt: 'The sun low over a still, hazy Krishna river, with an orange open-ribbed structure on a stone base at the water and two people on the bank' },
+};
+
+const src = (n: string, w: number) => `${CLOUD}/f_auto,q_auto,w_${w},c_limit/${VERSION}/site/thoughts/narsobachi-wadi/${n}`;
+const set = (n: string, ws = [600, 900, 1200, 1600]) => ws.map(w => `${src(n, w)} ${w}w`).join(', ');
+
+/* Each group is one row across the frame, every photograph in it the
+   same height: each takes a share of the width equal to its width over
+   its height. */
+const rows: Record<string, string[]> = {
+  mandap: ['09', '04'],
+  ghat: ['06', '05'],
+  calm: ['02', '08'],
+};
+const share = (row: string[]) => row.reduce((t, n) => t + P[n].w / P[n].h, 0);
+const sizes = (n: string, row: string[]) => `(max-width: 600px) 100vw, ${Math.round(100 * (P[n].w / P[n].h) / share(row))}vw`;
+
+/* For search engines: what the essay is about, and the photographs that
+   belong to it, with what each one shows. */
+const place = {
+  '@type': ['HinduTemple', 'TouristAttraction'],
+  name: 'Shri Datta Temple, Narsobachi Wadi',
+  alternateName: ['Narsobawadi', 'Narsinhwadi', 'Nrusinhawadi'],
+  description: 'A Dattatreya temple and ghat where the Panchganga meets the Krishna, known for the padukas of Narasimha Saraswati.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Narsobachi Wadi', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+  geo: { '@type': 'GeoCoordinates', latitude: 16.69, longitude: 74.6 },
+};
+const images = Object.keys(P).map(n => ({ url: src(n, 2000), caption: P[n].alt, width: P[n].w, height: P[n].h }));
+---
+
+<ThoughtPost
+  title="Narsobachi Wadi: a morning near the river and a temple"
+  date="2026-12-22"
+  description="A cold, sunny morning on the ghat at Narsobachi Wadi, near Kolhapur, where the Panchganga meets the Krishna, while everyone got ready for Datta Jayanti."
+  tags={['narsobachi wadi', 'narsobawadi', 'temple', 'datta', 'dattatreya', 'narasimha saraswati', 'krishna river', 'panchganga', 'ghat', 'kolhapur', 'maharashtra', 'hinduism', 'travel']}
+  about={place}
+  images={images}
+>
+
+<div class="place">Narsobachi Wadi, Kolhapur, Maharashtra <span>16.69° N, 74.60° E</span></div>
+
+<figure class="ph bleed">
+  <img src={src('01', 1600)} srcset={set('01', [800, 1200, 1600, 2000])} sizes="100vw" width={P['01'].w} height={P['01'].h} alt={P['01'].alt} decoding="async" fetchpriority="high" />
+  <figcaption>{P['01'].cap}</figcaption>
+</figure>
+
+<p>A place with 800+ years of history. Most of the people here were preparing for Datta Jayanti: the mandap was going up, the ghat was extremely clean, and devotees were already coming in on the early morning rush.</p>
+
+<div class="pair" style={`--s:${share(rows.mandap)}`}>
+  {rows.mandap.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.mandap)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>This ghat is known as Narsobachi Wadi, a place which is really popular in the southern part of Maharashtra. It’s where the Panchganga (made of 5 rivers) meets the Krishna, and Narasimha Saraswati (people here believe he was an avatar of Datta, a combination of Brahma, Vishnu and Shiva) is said to have lived here for 12 years (1422–1434). There is no big idol as the main thing; it’s his padukas that everyone comes to see.</p>
+
+<figure class="ph solo">
+  <img src={src('03', 1200)} srcset={set('03')} sizes="(max-width: 600px) 100vw, 1000px" width={P['03'].w} height={P['03'].h} alt={P['03'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['03'].cap}</figcaption>
+</figure>
+
+<p>What a steady life they have here, I wondered. Everyone knew everybody, a social life we miss in cities. At 16 degrees people were still jumping into the clean water of the Krishna and taking their morning baths, encouraging each other to get more distance done, some of them swimming far out.</p>
+
+<figure class="ph solo">
+  <img src={src('07', 1200)} srcset={set('07')} sizes="(max-width: 600px) 100vw, 1000px" width={P['07'].w} height={P['07'].h} alt={P['07'].alt} loading="lazy" decoding="async" />
+  <figcaption>{P['07'].cap}</figcaption>
+</figure>
+
+<p>Devotees taking their dubki in the protected area, doing namaskara to the morning sun. Brahmins roaming around to start the morning pooja, doing the rituals. Devotees reading pothi in the front, chanting mantras. School kids, excited, wondering what they will get to see inside the temple. And two boats gave me the perfect shot I wanted, through the temple’s gallery.</p>
+
+<div class="pair" style={`--s:${share(rows.ghat)}`}>
+  {rows.ghat.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.ghat)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>It was really calm: away from all the traffic on the road, away from the chitter chatter of the world, away from the responsibilities, and near water (that psychological effect water does to your body), on a cold sunny morning. In monsoon this same river can flood the temple, but that day it was barely moving.</p>
+
+<div class="pair" style={`--s:${share(rows.calm)}`}>
+  {rows.calm.map(n => (
+    <figure class="ph" style={`--r:${P[n].w / P[n].h}`}>
+      <img src={src(n, 1200)} srcset={set(n)} sizes={sizes(n, rows.calm)} width={P[n].w} height={P[n].h} alt={P[n].alt} loading="lazy" decoding="async" />
+      <figcaption>{P[n].cap}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<p>Golden light falling on the black basalt rocks of the ghat, and the songs of bhakti blowing through the speakers near the temple. It was serene. I already know where I want to retire. The prasad I got was not in the form of food, but in the form of acute calm, packed with some good images on my phone!</p>
+
+</ThoughtPost>
+
+<style>
+  /* ── Where it is ─────────────────────────────────────────────
+     A dateline under the title: the place, then its coordinates. */
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .place span {
+    color: var(--color-accent);
+  }
+
+  /* ── Photographs ─────────────────────────────────────────────
+     No frame, no shadow, no rounded corners: the photograph and, under
+     it, one plain line in the reading serif, flush left. */
+  .ph {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .ph img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--color-surface);
+  }
+
+  figcaption {
+    max-width: 34rem;
+    margin-top: var(--space-2);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--color-text-muted);
+  }
+
+  /* The opening photograph: the whole width of the window, cut to the
+     ghat, the temple and the boats, with a strip of the sky. */
+  .ph.bleed {
+    width: var(--vw);
+    margin: var(--space-lg) 0 var(--space-2xl) calc(50% - var(--vw) / 2);
+  }
+
+  .ph.bleed img {
+    aspect-ratio: 16 / 9;
+    max-height: 88svh;
+    object-fit: cover;
+    object-position: center 70%;
+  }
+
+  .ph.bleed figcaption {
+    margin-inline: var(--axis);
+  }
+
+  /* One photograph on its own, wider than the text, centred on it. */
+  .ph.solo {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1320px, calc(var(--row-h) * 1.8));
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  /* A row across the frame: every photograph in it the same height, the
+     gaps between them all the same. */
+  /* One height for every row on the page, so the photographs keep a
+     steady beat down it: a row is as wide as that height allows, up to
+     the frame. */
+  .pair,
+  .ph.solo {
+    --row-h: min(31rem, 62svh);
+  }
+
+  .pair {
+    --f: min(calc(var(--vw) - 2 * var(--axis)), 1320px, calc(var(--row-h) * var(--s)));
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    width: var(--f);
+    margin: var(--space-2xl) 0 var(--space-2xl) calc(50% - var(--f) / 2);
+  }
+
+  .pair .ph {
+    flex: var(--r) 1 0;
+  }
+
+  /* Phones: every photograph the width of the screen, one under the
+     other, with its caption on the margin. */
+  @media (max-width: 600px) {
+    .pair {
+      --f: var(--vw);
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .ph.solo {
+      --f: var(--vw);
+    }
+
+    .pair figcaption,
+    .ph.solo figcaption {
+      margin-inline: var(--axis);
+    }
+  }
+</style>
